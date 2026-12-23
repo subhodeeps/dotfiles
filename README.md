@@ -6,11 +6,7 @@ A collection of configuration files for the terminal environment and desktop wor
 
 ![Formulas typeset by purrtex, Julia programs for quasinormal modes, a plot of the modes and btop in four Kitty windows](screenshot/leaver.png)
 
-A LaTeX file in micro, a formula at the prompt and the PDF in bookokrat, in the themes Snow and Spacemacs:
-
-| Snow | Spacemacs |
-|---|---|
-| ![LaTeX with the PDF in the theme Snow](screenshot/latex_snow.png) | ![LaTeX with the PDF in the theme Spacemacs](screenshot/latex_spacemacs.png) |
+![A LaTeX file in micro, a formula at the prompt and the PDF in bookokrat](screenshot/latex_snow.png)
 
 ## Components
 
