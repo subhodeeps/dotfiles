@@ -4,7 +4,7 @@ A collection of configuration files for the terminal environment and desktop wor
 
 ![Fastfetch, a program on the GPU, its bifurcation diagram and nvtop in four Kitty windows](screenshot/screenshot.png)
 
-![Fastfetch, Julia programs for quasinormal modes, a plot of the modes and btop in four Kitty windows](screenshot/leaver.png)
+![Formulas typeset by purrtex, Julia programs for quasinormal modes, a plot of the modes and btop in four Kitty windows](screenshot/leaver.png)
 
 A LaTeX file in micro, a formula at the prompt and the PDF in bookokrat, in the themes Snow and Spacemacs:
 
