@@ -1,0 +1,5 @@
+{
+    "Alt-/": "lua:comment.comment",
+    "Alt-j": "lua:initlua.forward",
+    "CtrlUnderscore": "lua:comment.comment"
+}

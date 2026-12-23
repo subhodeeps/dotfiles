@@ -1,0 +1,192 @@
+version: 3
+theme: "Spacemacs"
+margin: 0
+transparent_background: false
+pdf_scale: 1
+pdf_pan_shift: 0
+pdf_render_mode: scroll
+pdf_show_link_underlines: false
+pdf_page_layout_mode: single
+epub_column_mode: single
+epub_image_size: adaptive
+pdf_enabled: true
+pdf_settings_configured: true
+justify_text: false
+show_inline_annotations: true
+invert_scroll_direction: false
+zen_hide_border: true
+book_sort_order: by_name
+
+# ============================================================================
+# Lookup Command
+# ============================================================================
+# Shell command to run when you press Space+l on selected text.
+# Use {} as a placeholder for the selected word. If no {} is present,
+# the selected text is appended as a shell-escaped argument.
+#
+# lookup_display controls how output is shown:
+#   popup          - capture stdout and show in a scrollable popup (default)
+#   fire_and_forget - spawn command and move on (e.g., open a browser)
+#
+# Example: CLI dictionary (output shown in popup)
+#   lookup_command: "dict {}"
+#   lookup_display: popup
+#
+# Example: macOS Dictionary.app
+#   lookup_command: "open dict://{}"
+#   lookup_display: fire_and_forget
+#
+# Example: online dictionary in browser
+#   lookup_command: "open 'https://www.merriam-webster.com/dictionary/{}'"
+#   lookup_display: fire_and_forget
+
+# ============================================================================
+# SyncTeX inverse search: editor command to run when you Ctrl+click,
+# secondary-click, or press 'gd' on a PDF rendered from LaTeX.
+# Placeholders: {file}, {line}, {column}
+#
+# Example: neovim via remote socket
+#   synctex_editor: "nvim --server /tmp/nvim.sock --remote-send '<C-\\><C-n>:e {file}<CR>:{line}<CR>'"
+#
+# Example: open in new terminal nvim
+#   synctex_editor: "nvim +{line} {file}"
+
+
+# ============================================================================
+# Custom Themes
+# ============================================================================
+# Spacemacs, with the colors of kitty/current-theme.conf
+custom_themes:
+  - scheme: "Spacemacs"
+    author: "kitty-themes"
+    base00: "282a2f"    # background; Kitty would show its own color, 282a2e, see-through
+    base01: "292b2d"    # status bars
+    base02: "5c4c79"    # selection
+    base03: "68717b"    # muted text
+    base04: "bfbfbf"    # dark foreground
+    base05: "bfbfbf"    # text
+    base06: "e4e4e4"    # light foreground
+    base07: "f2f2f2"    # brightest text
+    base08: "ce527a"    # red
+    base09: "edad0d"    # orange
+    base0A: "bfa325"    # yellow
+    base0B: "2d9474"    # green
+    base0C: "299ba2"    # cyan
+    base0D: "4e97d6"    # blue
+    base0E: "bb6dc3"    # purple
+    base0F: "ce527a"    # pink
+
+# The themes of the Zotero reader: its background and text, with accents added here
+  - scheme: "Mist"
+    author: "zotero-reader-brave"
+    base00: "dce0e9"
+    base01: "d2d6df"
+    base02: "b6bac4"
+    base03: "666b77"
+    base04: "484e5a"
+    base05: "2e3441"
+    base06: "272c37"
+    base07: "20242e"
+    base08: "9b3a44"
+    base09: "8f4a2c"
+    base0A: "735510"
+    base0B: "456030"
+    base0C: "2a626e"
+    base0D: "35598a"
+    base0E: "7a4a75"
+    base0F: "8a3f5c"
+  - scheme: "Dracula"
+    author: "zotero-reader-brave"
+    base00: "282a36"
+    base01: "343641"
+    base02: "56575f"
+    base03: "88898c"
+    base04: "d9d9d6"
+    base05: "f8f8f2"
+    base06: "f9f9f4"
+    base07: "fafaf6"
+    base08: "ff5555"
+    base09: "ffb86c"
+    base0A: "f1fa8c"
+    base0B: "50fa7b"
+    base0C: "8be9fd"
+    base0D: "bd93f9"
+    base0E: "ff79c6"
+    base0F: "ff79c6"
+  - scheme: "Dark"
+    author: "Zotero"
+    base00: "2e3440"
+    base01: "383e4a"
+    base02: "535965"
+    base03: "8d939f"
+    base04: "bec4d0"
+    base05: "d8dee9"
+    base06: "dee3ec"
+    base07: "e4e8f0"
+    base08: "d0757f"
+    base09: "d08770"
+    base0A: "ebcb8b"
+    base0B: "a3be8c"
+    base0C: "88c0d0"
+    base0D: "81a1c1"
+    base0E: "b48ead"
+    base0F: "b48ead"
+  - scheme: "Black"
+    author: "Zotero"
+    base00: "000000"
+    base01: "0f0f0f"
+    base02: "383838"
+    base03: "6e6e6e"
+    base04: "d9d9d9"
+    base05: "ffffff"
+    base06: "ffffff"
+    base07: "ffffff"
+    base08: "ce527a"
+    base09: "edad0d"
+    base0A: "bfa325"
+    base0B: "2d9474"
+    base0C: "299ba2"
+    base0D: "4e97d6"
+    base0E: "bb6dc3"
+    base0F: "ce527a"
+  - scheme: "Snow"
+    author: "Zotero"
+    base00: "eceff4"
+    base01: "e1e5ea"
+    base02: "c5c9d0"
+    base03: "6e7481"
+    base04: "565c6a"
+    base05: "3b4252"
+    base06: "323846"
+    base07: "292e39"
+    base08: "a5404b"
+    base09: "9a5030"
+    base0A: "7d5d12"
+    base0B: "4c6a35"
+    base0C: "2f6b78"
+    base0D: "3d6296"
+    base0E: "85527f"
+    base0F: "95466a"
+  - scheme: "Sepia"
+    author: "Zotero"
+    base00: "f4ecd8"
+    base01: "ebe2ce"
+    base02: "d2c7b4"
+    base03: "81705e"
+    base04: "725f4e"
+    base05: "5b4636"
+    base06: "4d3c2e"
+    base07: "403126"
+    base08: "9c3b2e"
+    base09: "98501c"
+    base0A: "7d5c10"
+    base0B: "5a6422"
+    base0C: "2f6a63"
+    base0D: "3f6184"
+    base0E: "7d4a6b"
+    base0F: "96445a"
+
+nav_panel_width: null
+lookup_command: null
+lookup_display: popup
+synctex_editor: "~/.config/kitty/to_source.py {line}"

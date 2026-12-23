@@ -2,11 +2,22 @@
 
 A collection of configuration files for the terminal environment and desktop workflow, plus system configs, package lists and environment specs for this Arch Linux ThinkPad.
 
-![Terminal Environment](screenshot/screenshot.png)
+![Fastfetch, a program on the GPU, its bifurcation diagram and nvtop in four Kitty windows](screenshot/screenshot.png)
+
+![Fastfetch, Julia programs for quasinormal modes, a plot of the modes and btop in four Kitty windows](screenshot/leaver.png)
+
+A LaTeX file in micro, a formula at the prompt and the PDF in bookokrat, in the themes Snow and Spacemacs:
+
+| Snow | Spacemacs |
+|---|---|
+| ![LaTeX with the PDF in the theme Snow](screenshot/latex_snow.png) | ![LaTeX with the PDF in the theme Spacemacs](screenshot/latex_spacemacs.png) |
 
 ## Components
 
-* **Terminal:** [Kitty](https://sw.kovidgoyal.net/kitty/)
+* **Terminal:** [Kitty](https://sw.kovidgoyal.net/kitty/) (keys in [`kitty/SHORTCUTS.md`](kitty/SHORTCUTS.md))
+* **LaTeX in the Terminal:** [purrtex](https://github.com/subhodeeps/purrtex), also for the replies of Claude Code
+* **PDF and EPUB:** [bookokrat](https://github.com/bugzmanov/bookokrat), linked with [micro](https://micro-editor.github.io/) through SyncTeX
+* **System Monitor:** [btop](https://github.com/aristocratos/btop) and [nvtop](https://github.com/Syllo/nvtop)
 * **Shell:** [Zsh](https://www.zsh.org/) (Plugins managed via [Oh My Zsh](https://ohmyz.sh/))
 * **Prompt:** [Starship](https://starship.rs/)
 * **System Info:** [Fastfetch](https://github.com/fastfetch-cli/fastfetch)
@@ -23,6 +34,7 @@ A collection of configuration files for the terminal environment and desktop wor
 dotfiles/
 ├── .zshrc, starship.toml       # Shell and prompt
 ├── kitty/, fastfetch/, pet/    # App configs from ~/.config
+├── btop/, micro/, bookokrat/   # The same, only the settings
 ├── kglobalshortcutsrc, kwinrc  # KDE shortcuts and Krohnkite rules
 ├── mimeapps.list               # Default applications
 ├── scripts/                    # ~/scripts
@@ -33,6 +45,7 @@ dotfiles/
 │                               # Python and Julia envs (see its README.md)
 ├── templates/                  # README_SYS.md, copied to system-configs/README.md
 ├── screenshot/
+├── utils/                      # Repair of the brightness after a sleep, script for the pictures above
 └── tmp/                        # Scratch space, ignored by git
 ```
 
@@ -75,6 +88,14 @@ The venvs in `~/venvs` are upgraded with `~/venvs/upgrade-numerics.sh`, which is
 
 The user configs below can be copied directly.
 
+### Screen brightness
+
+PowerDevil 6.8.3 dims the screen to 30% when the laptop goes to sleep and does not undo it. This command starts a user service that removes the dimming after each wake-up:
+
+```bash
+utils/fix-brightness.sh install
+```
+
 ### Shell & Terminal
 
 Install Oh My Zsh first, since its installer replaces `~/.zshrc`, then copy the configs. Reinstall any plugins referenced in `.zshrc`.
@@ -82,8 +103,15 @@ Install Oh My Zsh first, since its installer replaces `~/.zshrc`, then copy the 
 ```bash
 cp .zshrc ~/
 cp starship.toml ~/.config/
-cp -r kitty fastfetch pet ~/.config/
+cp -r kitty fastfetch pet btop micro bookokrat ~/.config/
 cp -r scripts ~/
+```
+
+`bookokrat` is not in the package repositories. Download it from its [release page](https://github.com/bugzmanov/bookokrat/releases) into `~/.local/bin`. `purrtex` is built from source:
+
+```bash
+git clone https://github.com/subhodeeps/purrtex ~/Documents/purrtex
+cargo install --path ~/Documents/purrtex --root ~/.local
 ```
 
 ### KDE & Krohnkite

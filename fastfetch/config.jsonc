@@ -98,7 +98,7 @@
             "type": "command",
             "key": " Wolfram  ",
             "keyColor": "green",
-            "text": "p='1s/^([0-9]+(\\.[0-9]+){0,2}).*/\\1/p'; v=; for a in /Applications/Wolfram.app /Applications/Mathematica.app \"/Applications/Wolfram Engine.app\" \"$HOME/Applications/Wolfram.app\" \"$HOME/Applications/Mathematica.app\"; do [ -d \"$a\" ] || continue; v=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' \"$a/Contents/Info.plist\" 2>/dev/null | sed -nE \"$p\"); [ -n \"$v\" ] || v=$(\"$a/Contents/MacOS/wolfram\" -version </dev/null 2>/dev/null | sed -nE \"$p\"); [ -n \"$v\" ] && break; done; [ -n \"$v\" ] || for k in wolfram math; do command -v \"$k\" >/dev/null 2>&1 && v=$(\"$k\" -version </dev/null 2>/dev/null | sed -nE \"$p\") && [ -n \"$v\" ] && break; done; echo \"${v:-Not Installed}\""
+            "text": "k=$(command -v wolfram || command -v math); f=${XDG_CACHE_HOME:-$HOME/.cache}/wolfram-version; if [ -n \"$k\" ]; then r=$(readlink -f \"$k\"); [ -s \"$f\" ] && [ \"$f\" -nt \"$r\" ] || \"$k\" -version </dev/null 2>/dev/null | sed -nE '1s/^([0-9]+(\\.[0-9]+){0,2}).*/\\1/p' > \"$f\"; read -r v < \"$f\"; fi; echo \"${v:-Not Installed}\""
         },
         {
             "type": "custom",
@@ -130,7 +130,8 @@
         {
             "type": "battery",
             "key": " Battery  ",
-            "keyColor": "cyan"
+            "keyColor": "cyan",
+            "format": "{capacity}{?time-formatted} ({time-formatted} remaining){?}"
         },
         {
             "type": "custom",

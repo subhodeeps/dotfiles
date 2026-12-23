@@ -1,151 +1,172 @@
+# ~/.zshrc: Arch Linux (ThinkPad)
 
-# Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
-# Initialization code that may require console input (password prompts, [y/n]
-# confirmations, etc.) must go above this block; everything else may go below.
-# if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
-#  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
-# fi
+# --- PATH ---
+typeset -U path fpath   # no duplicates
+path=("$HOME/.local/bin" $path)
+export PATH
 
-# If you come from bash you might have to change your $PATH.
-# export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
+# --- Greeting: starts first and draws while the rest of this file loads ---
+# It needs 91 columns, and 27 lines with the prompt below. A smaller window starts without it,
+# and so does the terminal of VS Code.
+_greeting_fits() { [[ $TERM_PROGRAM != vscode ]] && (( COLUMNS >= 91 && LINES >= 32 )) }
+[[ -t 1 ]] && _greeting_fits && exec {_greeting}< <(fastfetch </dev/null >$TTY 2>/dev/null; print)   # a line when it is done
 
-# Path to your Oh My Zsh installation.
+# --- The first prompt: Starship works it out while the rest of this file loads ---
+exec {_first_left}< <(STARSHIP_SHELL=zsh starship prompt --terminal-width=$COLUMNS 2>/dev/null)
+exec {_first_right}< <(STARSHIP_SHELL=zsh starship prompt --right --terminal-width=$COLUMNS 2>/dev/null)
+
+# --- Oh My Zsh ---
 export ZSH="$HOME/.oh-my-zsh"
-
-# Set name of the theme to load --- if set to "random", it will
-# load a random theme each time Oh My Zsh is loaded, in which case,
-# to know which specific one was loaded, run: echo $RANDOM_THEME
-# See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
-# ZSH_THEME="powerlevel10k/powerlevel10k"
-
-# Set list of themes to pick from when loading at random
-# Setting this variable when ZSH_THEME=random will cause zsh to load
-# a theme from this variable instead of looking in $ZSH/themes/
-# If set to an empty array, this variable will have no effect.
-# ZSH_THEME_RANDOM_CANDIDATES=( "robbyrussell" "agnoster" )
-
-# Uncomment the following line to use case-sensitive completion.
-# CASE_SENSITIVE="true"
-
-# Uncomment the following line to use hyphen-insensitive completion.
-# Case-sensitive completion must be off. _ and - will be interchangeable.
-# HYPHEN_INSENSITIVE="true"
-
-# Uncomment one of the following lines to change the auto-update behavior
-# zstyle ':omz:update' mode disabled  # disable automatic updates
-# zstyle ':omz:update' mode auto      # update automatically without asking
-zstyle ':omz:update' mode reminder  # just remind me to update when it's time
-
-# Uncomment the following line to change how often to auto-update (in days).
-# zstyle ':omz:update' frequency 13
-
-# Uncomment the following line if pasting URLs and other text is messed up.
-# DISABLE_MAGIC_FUNCTIONS="true"
-
-# Uncomment the following line to disable colors in ls.
-# DISABLE_LS_COLORS="true"
-
-# Uncomment the following line to disable auto-setting terminal title.
-# DISABLE_AUTO_TITLE="true"
-
-# Uncomment the following line to enable command auto-correction.
-# ENABLE_CORRECTION="true"
-
-# Uncomment the following line to display red dots whilst waiting for completion.
-# You can also set it to another string to have that shown instead of the default red dots.
-# e.g. COMPLETION_WAITING_DOTS="%F{yellow}waiting...%f"
-# Caution: this setting can cause issues with multiline prompts in zsh < 5.7.1 (see #5765)
-# COMPLETION_WAITING_DOTS="true"
-
-# Uncomment the following line if you want to disable marking untracked files
-# under VCS as dirty. This makes repository status check for large repositories
-# much, much faster.
-# DISABLE_UNTRACKED_FILES_DIRTY="true"
-
-# Uncomment the following line if you want to change the command execution time
-# stamp shown in the history command output.
-# You can set one of the optional three formats:
-# "mm/dd/yyyy"|"dd.mm.yyyy"|"yyyy-mm-dd"
-# or set a custom format using the strftime function format specifications,
-# see 'man strftime' for details.
-# HIST_STAMPS="mm/dd/yyyy"
-
-# Would you like to use another custom folder than $ZSH/custom?
-# ZSH_CUSTOM=/path/to/new-custom-folder
-
-# Which plugins would you like to load?
-# Standard plugins can be found in $ZSH/plugins/
-# Custom plugins may be added to $ZSH_CUSTOM/plugins/
-# Example format: plugins=(rails git textmate ruby lighthouse)
-# Add wisely, as too many plugins slow down shell startup.
-
-plugins=(
-  git
-  zsh-autosuggestions
-  zsh-interactive-cd
-  zsh-navigation-tools
-  fzf
-  zsh-syntax-highlighting
-)
-
+zstyle ':omz:update' mode disabled   # it asks GitHub before the first prompt (~105 ms); see _omz_news below
+ZSH_DISABLE_COMPFIX=true
+ZSH_AUTOSUGGEST_MANUAL_REBIND=1     # bind widgets once, not before every prompt
+ZSH_COMPDUMP="$HOME/.cache/zsh/zcompdump-$ZSH_VERSION"
+[[ -d $HOME/.cache/zsh ]] || mkdir -p "$HOME/.cache/zsh"
+# The completions load after the first prompt (_late). Until then, keep what Oh My Zsh and the tools ask for.
+compinit() { : }
+_late_defs=()
+compdef() { _late_defs+=("${(j: :)${(q)@}}") }
+plugins=(git)   # the others load after the first prompt, see _late
 source $ZSH/oh-my-zsh.sh
+# It tells the terminal the folder before each prompt, which takes 60 ms on macOS. The terminals do that themselves.
+precmd_functions=(${precmd_functions:#omz_termsupport_cwd})
 
-# --- Custom Prompt ---
-# autoload -Uz vcs_info
-# precmd() { vcs_info }
-
-# zstyle ':vcs_info:git:*' formats '%b '
-
-# setopt PROMPT_SUBST
-# setopt TRANSIENT_RPROMPT
-# PROMPT='%F{yellow}%n%f %F{blue}%~%f %F{red}${vcs_info_msg_0_}%f$ '
-# RPROMPT="%F{green}%*%f"
-
-# User configuration
+# --- Environment ---
 export EDITOR=micro
 
-# export MANPATH="/usr/local/man:$MANPATH"
+# --- Modern replacements ---
+alias ls='lsd'
+alias l='lsd -l'
+alias la='lsd -a'
+alias ll='lsd -la'
+alias lt='lsd --tree'
+alias cat='bat --paging=never'
+alias less='bat'
+export MANPAGER="sh -c 'col -bx | bat -l man -p'"
+export MANROFFOPT="-c"
 
-# You may need to manually set your language environment
-# export LANG=en_US.UTF-8
+# nvtop has no themes and takes the colors of the terminal: purple instead of cyan while it runs, as in btop
+nvtop() { print -n '\e]4;6;#bb6dc3\a'; command nvtop "$@"; print -n '\e]104;6\a' }
 
-# Preferred editor for local and remote sessions
-# if [[ -n $SSH_CONNECTION ]]; then
-#   export EDITOR='vim'
-# else
-#   export EDITOR='nvim'
-# fi
+# --- Tool init (cached; the file name carries the tool's version and date, so upgrades refresh it) ---
+zmodload -F zsh/stat b:zstat
+_cache_init() {  # _cache_init <name> <command...>
+  local bin=${commands[$1]} dir="$HOME/.cache/zsh" f
+  local -a mtime
+  [[ -n $bin ]] && zstat -A mtime +mtime -- "$bin" || return
+  f="$dir/$1-init-${bin:A:h:h:t}-$mtime[1].zsh"
+  if [[ ! -s $f ]]; then
+    command rm -f "$dir/$1-init"*(N)
+    "${@:2}" >| "$f.$$" && command mv -f "$f.$$" "$f" && zcompile "$f"
+  fi
+  [[ -s $f ]] && source "$f"
+}
+_cache_init zoxide   zoxide init zsh
+# Work out the continuation prompt when it is needed, not at every start (~10 ms).
+_starship_init() { starship init zsh | sed "s/^PROMPT2=\"\(.*\)\"\$/PROMPT2='\1'/" }
+_cache_init starship _starship_init
+# Run Starship once for each prompt, the left and the right side at the same time, and keep the text. zsh builds the
+# prompt again at each step of a resize, and with Starship in it the prompt was missing for 40 ms each time.
+_starship_left=$PROMPT _starship_right=$RPROMPT
+_starship_run() {
+  local right
+  if [[ -n $_first_left ]]; then
+    IFS= read -rd '' -u $_first_left _prompt_left; IFS= read -rd '' -u $_first_right _prompt_right
+    exec {_first_left}<&- {_first_right}<&-; unset _first_left _first_right
+    [[ -n $_prompt_left ]] && return
+  fi
+  exec {right}< <(print -rn -- "${(e)_starship_right}")
+  _prompt_left=${(e)_starship_left}
+  IFS= read -rd '' -u $right _prompt_right; exec {right}<&-
+}
+precmd_functions+=(_starship_run)
+PROMPT='$_prompt_left' RPROMPT='$_prompt_right'
 
-if [[ $- == *i* ]]; then
- fastfetch 
+# --- After the first prompt: what is needed only when you type ---
+_late() {
+  zle -F $1; exec {1}<&-
+  local p fast=-C
+  # Trust the completion cache (-C) unless a completion folder changed since it was written.
+  for p in $fpath; do [[ $p -nt $ZSH_COMPDUMP ]] && fast= && command rm -f "$ZSH_COMPDUMP" && break; done
+  unfunction compinit compdef; autoload -Uz compinit; compinit ${=fast} -u -d "$ZSH_COMPDUMP"
+  for p in $_late_defs; do eval "compdef $p"; done; unset _late_defs
+  for p in custom/plugins/zsh-autosuggestions plugins/zsh-interactive-cd plugins/zsh-navigation-tools; do
+    source $ZSH/$p/${p:t}.plugin.zsh
+  done
+  _cache_init fzf fzf --zsh   # after the navigation tools, for Ctrl+R; replaces the slower Oh My Zsh fzf plugin
+  source $ZSH/custom/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.plugin.zsh   # has to be the last one
+  _zsh_autosuggest_start
+  unfunction _late
+  _omz_news &>/dev/null </dev/null &!
+}
+if [[ -t 0 ]]; then exec {_late_fd}</dev/null; zle -F $_late_fd _late; unset _late_fd; fi
+# Once a day, look for a new version of Oh My Zsh. The next terminals show a line about it until it is installed.
+_omz_file="$HOME/.cache/zsh/omz-news"
+_omz_news() {
+  local -a checked=($_omz_file(N.mh-24)); (( $#checked )) && return
+  local new=$(GIT_TERMINAL_PROMPT=0 git -C $ZSH ls-remote --quiet origin HEAD)
+  [[ -n $new ]] || return
+  [[ ${new%%[[:space:]]*} == $(git -C $ZSH rev-parse HEAD) ]] && : >| $_omz_file || print 'Oh My Zsh has an update: omz update' >| $_omz_file
+}
+
+# thefuck is slow (Python) — load it on first use only.
+fuck() { unfunction fuck; eval "$(thefuck --alias)"; fuck "$@"; }
+
+# --- LaTeX: in Claude Code, and at the prompt (type $E = mc^2$ and press Enter) ---
+(( $+commands[purrtex] )) && alias claude='purrtex claude'
+# book FILE: a PDF or EPUB file in bookokrat (Ctrl+Shift+O in Kitty opens one named on the screen in a split)
+book() { bookokrat --zen-mode $1 }
+[[ -r ~/Documents/purrtex/purrtex.zsh ]] && source ~/Documents/purrtex/purrtex.zsh
+
+# --- Let the greeting finish before the first prompt ---
+# If the window becomes too small for it, clear it, because the terminal would wrap the logo and the text.
+# Draw it again when it fits. The first command removes it, because later it cannot be cleared without the output.
+if [[ -t 1 ]]; then
+  if [[ -n $_greeting ]]; then
+    read -ru $_greeting; exec {_greeting}<&-; _greeting=1
+  elif _greeting_fits; then   # a tiled window can get its size only now
+    fastfetch </dev/null 2>/dev/null; _greeting=1
+  else
+    _greeting=0
+  fi
+  # The screen and the history, before the prompt: in Kitty 3J clears both.
+  _greeting_clear() { zle && zle -I; print -n '\e[H\e[J\e[3J' }
+  # Draw when the size has not changed for 0.15 s, so once after a drag.
+  _greeting_wait() {
+    _greeting_size=$COLUMNS.$LINES
+    exec {_greeting_timer}< <(sleep 0.15); zle -F $_greeting_timer _greeting_draw
+  }
+  _greeting_draw() {
+    zle -F $1; exec {_greeting_timer}<&-; unset _greeting_timer
+    (( ! _greeting )) && _greeting_fits || return 0
+    [[ $_greeting_size == $COLUMNS.$LINES ]] || { _greeting_wait; return 0 }
+    _greeting=1; _greeting_clear
+    print -n '\e]133;C\a'   # output starts: otherwise the terminal can take it for the prompt and erase it at the next resize
+    fastfetch </dev/null 2>/dev/null
+    zle -R
+  }
+  TRAPWINCH() {
+    if _greeting_fits; then
+      (( _greeting || ${+_greeting_timer} )) || _greeting_wait
+    elif (( _greeting )); then
+      _greeting=0; _greeting_clear; zle && zle -R
+    fi
+    return 0
+  }
+  # Enter: the prompt and the command move to the top.
+  _greeting_finish() {
+    (( _greeting )) && [[ -n $BUFFER ]] || return 0
+    _greeting=0; _greeting_clear; zle -R
+  }
+  _greeting_end() {
+    add-zle-hook-widget -d line-finish _greeting_finish
+    unfunction TRAPWINCH; preexec_functions=(${preexec_functions:#_greeting_end})
+    (( ${+_greeting_timer} )) && { zle -F $_greeting_timer; exec {_greeting_timer}<&-; unset _greeting_timer }
+    return 0
+  }
+  autoload -Uz add-zle-hook-widget && add-zle-hook-widget line-finish _greeting_finish
+  preexec_functions+=(_greeting_end)
+  TRAPWINCH
 fi
-
-
-# Compilation flags
-# export ARCHFLAGS="-arch $(uname -m)"
-
-# Set personal aliases, overriding those provided by Oh My Zsh libs,
-# plugins, and themes. Aliases can be placed here, though Oh My Zsh
-# users are encouraged to define aliases within a top-level file in
-# the $ZSH_CUSTOM folder, with .zsh extension. Examples:
-# - $ZSH_CUSTOM/aliases.zsh
-# - $ZSH_CUSTOM/macos.zsh
-# For a full list of active aliases, run `alias`.
-#
-# Example aliases
-# alias zshconfig="mate ~/.zshrc"
-# alias ohmyzsh="mate ~/.oh-my-zsh"
-
-
-eval "$(zoxide init zsh)"
-eval "$(thefuck --alias)"
-# Set up fzf key bindings and fuzzy completion
-source <(fzf --zsh)
-eval "$(starship init zsh)"
-
-
-export PATH="$HOME/.local/bin:$PATH"
-
-
-# Added by Antigravity CLI installer
-export PATH="/home/subhodeep/.local/bin:$PATH"
+[[ -t 1 && -s $_omz_file && $_omz_file -nt $ZSH/.git/FETCH_HEAD ]] && command cat $_omz_file
+true

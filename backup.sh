@@ -81,6 +81,14 @@ backup_file ~/.config/starship.toml "$BACKUP_DIR/" "starship.toml"
 # Kitty 
 backup_dir ~/.config/kitty "$BACKUP_DIR" "kitty"
 
+# btop, micro and bookokrat: only the settings, not the buffers and the history
+backup_file ~/.config/btop/btop.conf "$BACKUP_DIR/btop/btop.conf" "btop.conf"
+backup_file ~/.config/btop/themes/spacemacs.theme "$BACKUP_DIR/btop/themes/spacemacs.theme" "btop theme"
+backup_file ~/.config/micro/init.lua "$BACKUP_DIR/micro/init.lua" "micro init.lua"
+backup_file ~/.config/micro/bindings.json "$BACKUP_DIR/micro/bindings.json" "micro bindings.json"
+backup_file ~/.config/bookokrat/config.yaml "$BACKUP_DIR/bookokrat/config.yaml" "bookokrat config.yaml"
+backup_file ~/.config/bookokrat/keybindings.toml "$BACKUP_DIR/bookokrat/keybindings.toml" "bookokrat keybindings.toml"
+
 # Fastfetch
 backup_dir ~/.config/fastfetch "$BACKUP_DIR" "fastfetch"
 

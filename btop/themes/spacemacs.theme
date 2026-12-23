@@ -1,0 +1,53 @@
+# Spacemacs for btop, with the colors of kitty/current-theme.conf
+
+# Text; an empty background lets the terminal show through
+theme[main_bg]=""
+theme[main_fg]="#bfbfbf"
+theme[title]="#e4e4e4"
+theme[hi_fg]="#edad0d"
+theme[selected_bg]="#5c4c79"
+theme[selected_fg]="#eeeeee"
+theme[inactive_fg]="#68717b"
+theme[graph_text]="#bfbfbf"
+theme[meter_bg]="#444444"
+theme[proc_misc]="#299ba2"
+
+# Boxes
+theme[cpu_box]="#4e97d6"
+theme[mem_box]="#2d9474"
+theme[net_box]="#bb6dc3"
+theme[proc_box]="#299ba2"
+theme[div_line]="#68717b"
+
+# Load and temperature: green, yellow, red
+theme[temp_start]="#2d9474"
+theme[temp_mid]="#bfa325"
+theme[temp_end]="#ce527a"
+theme[cpu_start]="#2d9474"
+theme[cpu_mid]="#bfa325"
+theme[cpu_end]="#ce527a"
+theme[process_start]="#2d9474"
+theme[process_mid]="#bfa325"
+theme[process_end]="#ce527a"
+
+# Memory and disks: one color for each meter
+theme[free_start]="#2d9474"
+theme[free_mid]=""
+theme[free_end]="#2d9474"
+theme[cached_start]="#4e97d6"
+theme[cached_mid]=""
+theme[cached_end]="#4e97d6"
+theme[available_start]="#bfa325"
+theme[available_mid]=""
+theme[available_end]="#bfa325"
+theme[used_start]="#ce527a"
+theme[used_mid]=""
+theme[used_end]="#ce527a"
+
+# Network
+theme[download_start]="#299ba2"
+theme[download_mid]=""
+theme[download_end]="#4e97d6"
+theme[upload_start]="#bb6dc3"
+theme[upload_mid]=""
+theme[upload_end]="#ce527a"
