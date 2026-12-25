@@ -2,7 +2,7 @@
 
 What Claude Code and I repaired on this laptop: the problem, the cause, the fix, how it was checked, and the way back. New entries go to the end.
 
-System: ThinkPad P15 Gen 1, Arch Linux, KDE Plasma 6.8 on Wayland with Krohnkite. **As of 25 December 2026, 09:25.**
+System: ThinkPad P15 Gen 1, Arch Linux, KDE Plasma 6.8 on Wayland with Krohnkite. **As of 25 December 2026, 10:25.**
 
 | Tool in this folder | What it does |
 |---|---|
@@ -35,14 +35,15 @@ Updates of Arch packages don't touch files in the home folder, in `/etc/systemd/
 - [ ] Mathematica's window and the screenshot tool: confirmed in the test desktop only.
 - [ ] The first start after a boot still feels slow, although the files are in memory. Which program, and why, is open.
 - [ ] The login screen comes late, see below.
-- [x] optimus-manager is switched off. Open: let the NVIDIA card sleep, and uninstall it after a good week: [`hybrid_graphics/README.md`](../hybrid_graphics/README.md)
+- [x] optimus-manager is switched off. Open: uninstall it after a good week: [`hybrid_graphics/README.md`](../hybrid_graphics/README.md)
+- [ ] The NVIDIA card may sleep from the next restart on. Then check that it does, that the fans run less, and that programs don't start slower.
 - [ ] The fans run more often, see below.
 - [ ] `rmlint` is still 2.10.3 from the AUR. `rmlint-git` had 2.11.0. Read the package diff before building it.
 - [ ] Clean the fans and vents, then repeat the heat test.
 
 No fix found:
 
-- VS Code shows its frame after 0.7 s and text and icons after 1.6 s.
+- VS Code shows its frame after 0.7 s and text and icons after 1.4 to 1.6 s, see below.
 - Mathematica opens a notebook after 6.6 s. For about 2 s of that, none of its processes works: they only wait for each other. It is the same with empty settings.
 - calibre needs 2.6 s (its 13 plugins cost 0.3 s of that), and Zotero 3.5 s until the list of papers is there.
 
@@ -226,13 +227,93 @@ Fixes:
 
 ### optimus-manager switched off
 
-Done with [`hybrid_graphics/graphics.sh switch`](../hybrid_graphics/README.md) at 09:13. After the restart, all checks are OK: the desktop runs on Intel, `prime-run` on the Quadro, the driver for the NVIDIA card's ports loads, and normal programs are no longer sent to that card. The card still stays on (about 6.5 W). Letting it sleep and removing the package are the next steps of the guide.
+Done with [`hybrid_graphics/graphics.sh switch`](../hybrid_graphics/README.md) at 09:13. After the restart, all checks are OK: the desktop runs on Intel, `prime-run` on the Quadro, the driver for the NVIDIA card's ports loads, and normal programs are no longer sent to that card. The card still stayed on (about 6.5 W).
+
+### Let the NVIDIA card sleep
+
+**Why:** the card gives off about 6.5 W of heat, also when nothing uses it.
+**Done** on 25 December at 09:30 with `hybrid_graphics/graphics.sh sleep`. It counts from the next restart, so its effect is **not checked yet**:
+
+| Change | What it does |
+|---|---|
+| `/etc/udev/rules.d/80-nvidia-pm.rules` | the system may switch the card off when it is idle |
+| `/etc/modprobe.d/nvidia-pm.conf` | the driver does that too (`NVreg_DynamicPowerManagement=0x02`) |
+| `nvidia-persistenced` | service switched on |
+
+**Check after the restart:** `hybrid_graphics/graphics.sh check` should say "it is asleep now" after a minute without use.
+**Possible price:** the card needs a moment to wake up, so a program that uses it can start later.
+**Way back, only for this step:** `sudo rm /etc/udev/rules.d/80-nvidia-pm.rules /etc/modprobe.d/nvidia-pm.conf && sudo systemctl disable nvidia-persistenced`, then restart. `graphics.sh undo` also brings optimus-manager back.
+**Corrected on the way:** `undo` had left the service `nvidia-persistenced` on.
 
 ### Fans, and VS Code once more
 
-**Fans:** when nothing starts, the processor sleeps 95 % of the time at 53 °C. Program starts drive it to 92 °C within seconds. VS Code alone uses about 14 s of processor time in its first 6 s, 9.5 s of that without any extension. The NVIDIA card adds a steady 6.5 W. **Not done:** let the card sleep (`hybrid_graphics/graphics.sh sleep`), clean the fans.
+**Fans:** when nothing starts, the processor sleeps 95 % of the time at 53 °C. Program starts drive it to 92 °C within seconds. VS Code alone uses about 14 s of processor time in its first 6 s, 9.5 s of that without any extension. The NVIDIA card adds a steady 6.5 W. **Not done:** clean the fans.
 
-**VS Code:** a brand-new profile without extensions isn't faster than the present one. Hiding the NVIDIA card from it made it slower (2.8 s instead of 1.3 s), so that wasn't applied. The first picture now came after 1.2 s, in the morning after 0.7 s. The reason is not known: a new kernel, the NVIDIA display driver and a new version of the test tool came in between.
+### VS Code: how fast can it start?
+
+Measured with a copy of the real settings, drawn on the Intel card. Seconds from the click:
+
+| | Files and side bar | All extensions active |
+|---|---|---|
+| one or two windows, as now | 1.4 | 4.0 to 4.3 |
+| three windows at once | 1.5 | 5.3 |
+| no extensions at all | 1.4 | 2.7 |
+
+Tried one at a time, without a gain worth having: a direct start without the `code` script (0.05 s), hiding the NVIDIA card, leaving out Mermaid, Catppuccin, GitLens, githd and Foam. VS Code's cache of translated code works: without it, loading its code takes 0.69 s instead of 0.34 s.
+
+**So no setting is left that makes a single window start faster.** The rest is VS Code's own code. Others report the same since summer 2026: [issue 334020](https://github.com/microsoft/vscode/issues/334020). What remains: fewer windows at once, or not closing it.
+
+**Correction:** the times measured between 09:20 and 09:30 (1.2 s for the first picture, and "slower without NVIDIA") were wrong. After the switch from optimus-manager, the test desktop drew on the NVIDIA card, but the real desktop draws on Intel. `test-desktop.sh` now chooses the Intel card itself.
+
+### Slower while a calculation runs
+
+**This does not explain the earlier complaints about VS Code.** They began in the night, long before this calculation. It only explains the slow minutes after about 09:24.
+
+**Seen:** VS Code's content came after 1.5 s in one minute and after 5 s in the next.
+**Cause:** a calculation (Julia) was running in a terminal at the same time. The processor was at 92 to 94 °C and slowed down by heat 75 to 93 % of the time, and windows shared it equally with the calculation. This is also why the fans run often.
+**Fix:** [`terminal-weight.conf`](terminal-weight.conf) gives programs in a terminal a tenth of the weight of windows. Alone, they still get everything. It counts for terminals opened from now on.
+**Checked** with 12 busy threads: VS Code's frame after 1.3 s instead of 1.7 to 2.6 s, its icons after 3.4 s instead of 4.5 to 6.7 s. That is still slower than without a calculation, because of the heat.
+**Way back:** delete `~/.config/systemd/user/kitty-.scope.d`, then `systemctl --user daemon-reload`.
+
+### VS Code: the content comes late, also without a calculation
+
+**Partly fixed.** What was on top when VS Code was closed decides how long it takes. A normal text file is the fastest case, and even there the window stays empty for 0.7 to 0.9 s. No setting shortened that.
+
+Without a calculation, in seconds from the click:
+
+| Tab on top | Its content |
+|---|---|
+| normal text file | 1.6 |
+| Jupyter notebook | 2.9, colours 3.1 to 3.4 |
+| git comparison | more than 4 |
+| rendered Markdown | 5.2 |
+
+The last two wait for the extensions and git. `code-window` now shows the normal text of the file instead of a git comparison too. A notebook can't be replaced like that. About 0.45 s of its time are the extensions.
+
+### Brave: only a part of the window is drawn after a resize
+
+**Not reproduced.** Chrome, which has the same engine, was resized 30 times by the tiling and compared picture by picture. It never got stuck. While the processor was busy, the correct picture came up to 1.65 s late (typically 0.5 s), which looks like a partial window. **Open:** whether it also happens without a calculation.
+
+### VS Code: content at once
+
+1. **The slowest extensions.** Timed one by one in a real project, while the processor was busy: LaTeX Workshop 1.0 s, Julia 0.4 s, GitLens 0.4 s, all others under 0.15 s. [`extensions-off.py`](../vscode/extensions-off.py) switches GitLens off. Julia is needed. LaTeX Workshop is uninstalled, see below.
+2. **The last window is loaded before the click.** [`ready-window/`](../vscode/ready-window/) starts VS Code at login, hidden, and again after you close it. The click only shows the window. **Checked** in the test desktop with a calculation at full load: first picture after 0.1 s, content after 0.3 to 0.5 s. Other windows keep their size and the keyboard. `code FOLDER` in a terminal shows it too.
+
+**Not checked:** a real login and a click on the real desktop. **Costs:** 1 to 1.6 GB of memory, and some seconds of processor time after each closing. **Off for a long simulation:** `code-ready off`. **Way back:** `vscode/ready-window/install.sh remove` and `extensions-off.py undo`.
+
+### LaTeX: build in the terminal, jump in VS Code
+
+The explanation is in [`tex_stuff/`](../tex_stuff/README.md).
+
+**Wanted:** the text on one side, the built PDF beside it, and jumps between both (SyncTeX). The build runs in the terminal.
+**Found:** LaTeX Workshop also built the paper by itself on every save. And `latexmk` made no SyncTeX data, so jumping could not work.
+**Fix:** `~/.latexmkrc` adds `-synctex=1`. LaTeX Workshop is uninstalled. Our own extension [`simpletex/`](../simpletex/) takes its place, with about 380 lines: it shows the PDF beside the text, reloads it after a build, and jumps in both directions.
+**Checked** in the test desktop: PDF beside the text after 0.5 s, line 20 to page 10, Ctrl+click on page 5 back to line 10, new text 0.4 s after a build at the same place, a real paper with 25 pages. **Not checked:** papers with several files and very long PDFs.
+**Papers built before** need one new build: `latexmk -pdf -g main.tex`. **Way back:** `code --uninstall-extension dotfiles.simpletex`, then install LaTeX Workshop again.
+
+### Workflow
+
+[`workflow/workflow.py`](../workflow/workflow.py) records which program is used on which desktop, and shows a report. No titles, no contents, only on this computer. New keys: Ctrl+Shift+F1 to F4 send a window to a desktop, like Ctrl+F1 to F4 switch to it. The third desktop was named "Desktop 4" and is now "Desktop 3".
 
 ---
 

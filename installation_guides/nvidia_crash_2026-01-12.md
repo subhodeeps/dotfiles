@@ -106,15 +106,11 @@ At 01:10 `throttled` was installed, and at 19:55 its settings were changed. Two 
 
 **What isn't proven:** the packages and the settings were removed in one go, so which of them was decisive can't be said. The read-only system at 20:10 was probably a Timeshift snapshot started from the GRUB menu. The stale pacman lock fits that, because snapshots are made while pacman is running.
 
-## It can happen again
+## Can it happen again?
 
-`optimus-manager-git` is still installed. Its service has been off since 12 July 2026, but on 24 December 2026:
+**Hardly.** On 25 December 2026, the files of `optimus-manager-git` were switched off: its block on the NVIDIA drivers, its variables, its scripts on the login screen and its X11 settings. Since then `nvidia_drm` loads at the start and `prime-run` works.
 
-* its blacklist still applies, and `nvidia_drm` wasn't loaded in any of the 11 starts in the log since 21 October
-* its scripts are still part of the login screen
-* it is built for Python 3.14, so **the update to Python 3.15 will break it in the same way**
-
-Remove it **before** that update, in small steps that each have a way back: [Leave optimus-manager](../hybrid_graphics/README.md#leave-optimus-manager).
+The package itself is still installed, and it is built for Python 3.14. **Uninstall it before the update to Python 3.15:** step 6 in [Leave optimus-manager](../hybrid_graphics/README.md#leave-optimus-manager).
 
 `nvidia-prime` stays and does the same job with `prime-run <program>`.
 

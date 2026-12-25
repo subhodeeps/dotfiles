@@ -3,6 +3,7 @@ adpyke.codesnap
 bierner.markdown-mermaid
 catppuccin.catppuccin-vsc
 davidanson.vscode-markdownlint
+dotfiles.simpletex
 dotfiles.window-colors
 dracula-theme.theme-dracula
 eamodio.gitlens
@@ -11,7 +12,6 @@ foam.foam-vscode
 haskell.haskell
 haskell.language-haskell
 huijbzhou.githd
-james-yu.latex-workshop
 julialang.language-julia
 mechatroner.rainbow-csv
 meta.pyrefly

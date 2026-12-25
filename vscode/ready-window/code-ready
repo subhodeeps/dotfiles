@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+# Keeps the last VS Code window loaded but out of sight, so that a click shows it with its content at once.
+#
+#     code-ready status
+#     code-ready off       until the next login, for example before a long simulation. Ends a hidden VS Code
+#     code-ready on
+#     code-ready show      what the application menu does (through code-window)
+#     code-ready run       the service itself
+#
+# After you close VS Code, it is loaded again in the background.
+set -u
+data=${VSCODE_PORTABLE:+$VSCODE_PORTABLE/user-data}
+data=${data:-$HOME/.config/Code - OSS}
+state=${XDG_RUNTIME_DIR:-/run/user/$UID}/code-ready
+unit=code-ready.service
+
+main_pid() {
+    local pid
+    pid=$(cat "$data/code.lock" 2> /dev/null) && grep -qs code.mjs "/proc/$pid/cmdline" && echo "$pid"
+}
+call() { busctl --user call org.kde.KWin "$@" 2> /dev/null; }
+kwin() { # kwin NAME: runs the JavaScript from stdin in KWin
+    local id
+    cat > "$state/$1.js"
+    id=$(call /Scripting org.kde.kwin.Scripting loadScript ss "$state/$1.js" "$1" | cut -d' ' -f2)
+    call "/Scripting/Script$id" org.kde.kwin.Script run > /dev/null
+}
+unload() { call /Scripting org.kde.kwin.Scripting unloadScript s "$1" > /dev/null; }
+
+hide_new_windows() {
+    unload code-ready-hide
+    kwin code-ready-hide <<'JS'
+const until = Date.now() + 20000; // only the windows that come back at the start, not one that you open later
+const ours = (w) => w.normalWindow && w.resourceClass == "code-oss";
+const reveal = (w) => {
+    if (w && ours(w) && w.skipTaskbar) {
+        w.skipTaskbar = false;
+        w.skipSwitcher = false;
+        w.minimized = false;
+        workspace.activeWindow = w;
+    }
+};
+workspace.windowAdded.connect((w) => {
+    if (!ours(w) || Date.now() > until) return;
+    w.skipTaskbar = true;
+    w.skipSwitcher = true;
+    w.minimized = true;
+    w.demandsAttentionChanged.connect(() => { if (w.demandsAttention) reveal(w); }); // "code ." wants to show it
+    w.minimizedChanged.connect(() => { if (!w.minimized) reveal(w); });
+});
+JS
+}
+reveal() { # reveal NAME
+    kwin "$1" <<'JS'
+const hidden = workspace.windowList().filter((w) => w.normalWindow && w.resourceClass == "code-oss" && w.skipTaskbar);
+for (const w of hidden) {
+    w.skipTaskbar = false;
+    w.skipSwitcher = false;
+    w.desktops = [workspace.currentDesktop];
+    w.minimized = false;
+    workspace.activeWindow = w;
+}
+JS
+}
+show() {
+    [ -e "$state/hidden" ] || return 1
+    rm -f "$state/hidden"
+    reveal code-ready-show
+    # Was it still loading? Then stop hiding, and look again. KWin runs a script a moment later, so not at once
+    (sleep 0.5; unload code-ready-hide; sleep 0.5; reveal code-ready-late; sleep 3; reveal code-ready-last; sleep 1
+     for name in show late last; do unload code-ready-$name; done) > /dev/null 2>&1 &
+}
+leaving() { [ "$(busctl --user call org.kde.ksmserver /KSMServer org.kde.KSMServerInterface isShuttingDown 2> /dev/null)" = "b true" ]; }
+end_hidden() { # when the service stops: a VS Code that nobody sees must not stay
+    unload code-ready-hide
+    if [ -e "$state/hidden" ] && pid=$(main_pid); then kill "$pid"; fi
+    rm -rf "$state"
+    exit 0
+}
+run() {
+    local pid
+    mkdir -p "$state"
+    rm -f "$state/hidden"
+    trap end_hidden TERM INT
+    while :; do
+        while pid=$(main_pid); do # wait for the end of the running one
+            timeout 60 tail --pid="$pid" -f /dev/null & wait $!
+            # An update has replaced its files while it was hidden: load the new version
+            if [ -e "$state/hidden" ] && [ /usr/lib/code/product.json -nt "$state/hidden" ]; then kill "$pid"; fi
+        done
+        rm -f "$state/hidden"
+        sleep 2
+        leaving && end_hidden
+        main_pid > /dev/null && continue # you have started it yourself in the meantime
+        [ "$(awk '/MemAvailable/ {print int($2 / 1048576)}' /proc/meminfo)" -ge 12 ] || { sleep 60; continue; }
+        python3 -I ~/dotfiles/simpletex/old-tabs.py 2> /dev/null # PDF tabs from the time of LaTeX Workshop
+        hide_new_windows
+        touch "$state/hidden"
+        /usr/bin/code > /dev/null 2>&1
+        for _ in {1..60}; do main_pid > /dev/null && break; sleep 0.25; done
+        main_pid > /dev/null || { rm -f "$state/hidden"; sleep 60; } # it didn't start: don't try again and again
+    done
+}
+case ${1:-status} in
+    run) run ;;
+    show) show ;;
+    on) systemctl --user start "$unit" && echo "VS Code is loaded in the background from now on." ;;
+    off) systemctl --user stop "$unit" && echo "Off until the next login. For good: systemctl --user disable $unit" ;;
+    status)
+        systemctl --user is-active --quiet "$unit" && echo "The service is on." || echo "The service is off."
+        if [ -e "$state/hidden" ]; then echo "VS Code is loaded and hidden."; elif main_pid > /dev/null; then echo "VS Code is open."; else echo "VS Code isn't running."; fi
+        ;;
+    *) sed -n '2,10s/^# \{0,1\}//p' "$0"; exit 1 ;;
+esac

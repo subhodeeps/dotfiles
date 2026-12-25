@@ -1,0 +1,30 @@
+{
+  "name": "simpletex",
+  "publisher": "dotfiles",
+  "displayName": "SimpleTeX",
+  "description": "Shows the built PDF beside the text and jumps between both with SyncTeX. It builds nothing.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "engines": { "vscode": "^1.100.0" },
+  "main": "./extension.js",
+  "activationEvents": [],
+  "capabilities": { "untrustedWorkspaces": { "supported": true } },
+  "contributes": {
+    "customEditors": [
+      { "viewType": "simpletex.pdf", "displayName": "PDF", "selector": [{ "filenamePattern": "*.pdf" }], "priority": "default" }
+    ],
+    "commands": [
+      { "command": "simpletex.show", "category": "SimpleTeX", "title": "Show the PDF Beside the Text" },
+      { "command": "simpletex.toPdf", "category": "SimpleTeX", "title": "Jump to This Place in the PDF" }
+    ],
+    "keybindings": [
+      { "command": "simpletex.show", "key": "ctrl+alt+v", "when": "editorTextFocus && resourceExtname =~ /\\.(tex|ltx|bib)$/" },
+      { "command": "simpletex.toPdf", "key": "ctrl+alt+j", "when": "editorTextFocus && resourceExtname =~ /\\.(tex|ltx)$/" }
+    ],
+    "menus": {
+      "editor/title": [
+        { "command": "simpletex.show", "group": "navigation", "when": "resourceExtname =~ /\\.(tex|ltx)$/" }
+      ]
+    }
+  }
+}

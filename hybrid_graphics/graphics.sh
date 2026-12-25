@@ -59,6 +59,7 @@ undo() {
         mkdir -p "$ROOT$(dirname "$f")" && mv -f "$KEEP$f" "$ROOT$f" && echo "back: $f"
     done
     [ -L "$MASK" ] && rm "$MASK" && echo "back: the block on the NVIDIA driver"
+    if [ -e "$UDEV" ] && [ -z "$ROOT" ]; then systemctl disable nvidia-persistenced; fi # "sleep" switched it on
     rm -f "$UDEV" "$PM"
     [ ! -d "$KEEP" ] || find "$KEEP" -type d -empty -delete
     echo "Everything is as it was before. Now reboot."
@@ -76,7 +77,7 @@ ACTION=="unbind", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x0302
 EOF
     echo 'options nvidia "NVreg_DynamicPowerManagement=0x02"' > "$PM"
     [ -n "$ROOT" ] || systemctl enable nvidia-persistenced
-    echo "Now reboot. To go back: sudo rm $UDEV $PM"
+    echo "Now reboot. To go back: sudo rm $UDEV $PM && sudo systemctl disable nvidia-persistenced"
 }
 
 remove() {

@@ -1,4 +1,5 @@
 drkonqi-sentry-postman.path
+code-ready.service
 drkonqi-coredump-cleanup.service
 drkonqi-coredump-pickup.service
 filter-chain.service

@@ -369,9 +369,10 @@ sudo systemctl enable systemd-boot-update
 U=$(findmnt -no UUID /)
 O="root=UUID=$U rw rootflags=subvol=@ quiet zswap.enabled=0"
 printf 'default arch.conf\ntimeout 0\nconsole-mode keep\n' | sudo tee /efi/loader/loader.conf
-printf 'title Arch Linux\nlinux /EFI/Arch/vmlinuz-linux\ninitrd /EFI/Arch/initramfs-linux.img\noptions %s\n' "$O" |
+# video=DP-3:d is only for the ThinkPad P15 Gen 1: without it, the login screen comes several seconds later
+printf 'title Arch Linux\nsort-key 1\nlinux /EFI/Arch/vmlinuz-linux\ninitrd /EFI/Arch/initramfs-linux.img\noptions %s video=DP-3:d\n' "$O" |
     sudo tee /efi/loader/entries/arch.conf
-printf 'title Arch Linux LTS\nlinux /EFI/Arch/vmlinuz-linux-lts\ninitrd /EFI/Arch/initramfs-linux-lts.img\noptions %s\n' "$O" |
+printf 'title Arch Linux LTS\nsort-key 2\nlinux /EFI/Arch/vmlinuz-linux-lts\ninitrd /EFI/Arch/initramfs-linux-lts.img\noptions %s\n' "$O" |
     sudo tee /efi/loader/entries/arch-lts.conf
 printf 'title GRUB (snapshots)\nefi /EFI/GRUB/grubx64.efi\n' | sudo tee /efi/loader/entries/grub.conf
 
@@ -379,7 +380,7 @@ sudo bootctl list                                    # all three entries, no err
 sudo reboot
 ```
 
-With `timeout 0` the menu stays hidden. **Hold the space bar during startup** to choose LTS or GRUB.
+The `sort-key` puts Arch first, then LTS, then GRUB. With `timeout 0` the menu stays hidden. **Hold the space bar during startup** to choose LTS or GRUB.
 
 The CPU microcode needs no line of its own, because the `microcode` hook already puts it into the startup image.
 

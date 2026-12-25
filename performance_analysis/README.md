@@ -54,7 +54,8 @@ It stops if a core reaches 98 °C, and puts all settings back at the end, also a
 | `thinkfan` | installed, off | keep it off |
 | `power-profiles-daemon` | performance | keep |
 | `/etc/default/cpupower` | `governor='performance'` | has no effect: the service reads `cpupower-service.conf` now. The performance profile already does the job |
-| NVIDIA card | always on | let it switch off when idle ([guide](../hybrid_graphics/README.md#leave-optimus-manager)); it warms the same case |
+| NVIDIA card | about 6.5 W without work. It may sleep from the next restart on | check it with `hybrid_graphics/graphics.sh check` ([guide](../hybrid_graphics/README.md)). It warms the same case |
+| Programs in a terminal | a tenth of the weight of windows, in new terminals | keep. Alone, a simulation still gets everything ([why](../claude_fixes/HISTORY.md)) |
 | Undervolting | off | would help most, but is probably locked on this laptop |
 
 ## Why the old thinkfan curve doesn't fit

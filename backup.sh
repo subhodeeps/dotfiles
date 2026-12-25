@@ -142,6 +142,7 @@ backup_file ~/.zshrc "$BACKUP_DIR/" ".zshrc"
 # Powerlevel10k prompt, bash, and the options for building packages
 backup_file ~/.p10k.zsh "$BACKUP_DIR/" ".p10k.zsh"
 backup_file ~/.bashrc "$BACKUP_DIR/" ".bashrc"
+backup_file ~/.latexmkrc "$BACKUP_DIR/" ".latexmkrc"
 backup_file ~/.makepkg.conf "$BACKUP_DIR/" ".makepkg.conf"
 
 # Git, without your mail address

@@ -35,7 +35,9 @@ No shade: an empty window that VS Code opens in another way (File > New Window, 
 
 ## The start
 
-VS Code opens the tabs of the last time again. If a rendered Markdown file (preview) was on top, its text only came after about 5 seconds, because a preview needs the extension host and the Markdown extensions first. So `code-window` shows the text of the file instead when it starts VS Code. For the rendered view, press Ctrl+Shift+V.
+VS Code opens the tabs of the last time again. If a rendered Markdown file (preview) or a git comparison was on top, its text only came after 4 to 5 seconds, because both have to wait for extensions. So `code-window` shows the text of the file instead when it starts VS Code. For the rendered view, press Ctrl+Shift+V.
+
+Most of the time it has nothing to do, because the last window is already loaded: see [`ready-window/`](../ready-window/README.md).
 
 Measured on 25 December 2026 with the `~/dotfiles` window, in seconds from the start command:
 
@@ -44,7 +46,7 @@ Measured on 25 December 2026 with the `~/dotfiles` window, in seconds from the s
 | `README.md` as preview, started with `code` | 0.7 | 1.4 | 2.0 | **5.2** |
 | the same with `code-window` | 0.8 | 1.4 | 1.9 to 2.3 | **1.7 to 1.8** |
 
-Starting without GitLens, Git Graph, the terminal or the icon theme made no clear difference, so nothing was removed. In a terminal, `code .` starts VS Code directly. `code-window .` starts it with this step.
+GitLens is switched off since then, with [`extensions-off.py`](../extensions-off.py). In a terminal, `code .` starts VS Code directly. `code-window .` starts it with this step.
 
 ## Remove it
 

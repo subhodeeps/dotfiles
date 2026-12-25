@@ -1,6 +1,7 @@
 kwin/scripts/krohnkite
 kwin/scripts/one-desktop
 kwin/scripts/rememberwindowpositions
+kwin/scripts/workflow-log
 plasma/look-and-feel/archsimpleblue
 plasma/look-and-feel/Illusion
 plasma/plasmoids/com.github.exequtic.apdatifier

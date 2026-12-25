@@ -1,0 +1,13 @@
+[Unit]
+Description=Keep the last VS Code window loaded
+PartOf=graphical-session.target
+After=graphical-session.target preload.service
+
+[Service]
+ExecStart=%h/.local/bin/code-ready run
+KillMode=process
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=graphical-session.target

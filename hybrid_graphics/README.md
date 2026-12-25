@@ -19,31 +19,32 @@ This laptop has two graphics cards: Intel, inside the processor, and an NVIDIA Q
 
 ## State on 25 December 2026
 
-This is what `graphics.sh check` finds:
+This is what `graphics.sh check` finds, with the kernel 7.3.10 and the driver 620.85.02:
 
 | Part | State |
 |---|---|
 | Desktop | works, on Intel |
-| Kernel and NVIDIA driver | **reboot needed**: 620.85.02 is installed, but 620.73.04 is still running |
-| `prime-run` | **doesn't work**, because the NVIDIA display driver `nvidia_drm` isn't loaded. It wasn't in any of the 11 starts since 21 October |
-| Normal programs | are all told to use the NVIDIA card |
-| NVIDIA card without work | stays on |
+| `prime-run` | works, on the Quadro |
+| Driver for the NVIDIA card's ports (`nvidia_drm`) | loaded |
+| Normal programs | choose their card themselves, so Intel |
+| optimus-manager | off. The package is still installed |
+| NVIDIA card without work | still on, about 6.5 W. It may sleep from the next restart on |
 
-The cause of the last three is **optimus-manager**. Its service is switched off, but four of its files still act:
+**How it was before:** optimus-manager's service was off, but four of its files still acted. They kept the driver from loading, told every program to use the NVIDIA card, and ran scripts on the login screen:
 
-| File | What it does |
+| File | What it did |
 |---|---|
-| `/usr/lib/modprobe.d/optimus-manager.conf` | keeps the NVIDIA drivers from loading at the start |
-| `/etc/profile.d/optimus-manager.sh` | sets the variables of `prime-run` for every program |
-| `/etc/sddm.conf.d/20-optimus-manager.conf` | runs its scripts on the login screen |
+| `/usr/lib/modprobe.d/optimus-manager.conf` | kept the NVIDIA drivers from loading at the start |
+| `/etc/profile.d/optimus-manager.sh` | set the variables of `prime-run` for every program |
+| `/etc/sddm.conf.d/20-optimus-manager.conf` | ran its scripts on the login screen |
 | `/etc/X11/xorg.conf.d/10-optimus-manager.conf` | old settings for X11 |
 
-It is also the likely cause of [the crash of 12 January 2026](../installation_guides/nvidia_crash_2026-01-12.md), and the update to Python 3.15 will break it again. Be done with step 6 before that update.
+It is also the likely cause of [the crash of 12 January 2026](../installation_guides/nvidia_crash_2026-01-12.md). The update to Python 3.15 will break the package again, so finish step 6 before that.
 
 ## Leave optimus-manager
 
 > [!WARNING]
-> The script was tested on copies of the system files, **not with a real reboot**. So go one step at a time, and open [the way back](#if-the-desktop-doesnt-come-back) on your phone first.
+> Steps 1 to 4 were done on this laptop on 25 December 2026 and worked. Step 5 is done, but its restart hasn't happened yet. **Step 6 hasn't been tried.** Go one step at a time, and open [the way back](#if-the-desktop-doesnt-come-back) on your phone first.
 
 1. **Prepare.** Run `sudo bash ~/dotfiles/utils/fix-system.sh`, then reboot. It makes a snapshot and adds the LTS kernel and GRUB to the boot menu, so that you have more than one way to start.
 
@@ -83,6 +84,8 @@ It is also the likely cause of [the crash of 12 January 2026](../installation_gu
    sudo reboot
    ```
 
+**To go back only after step 5:** `sudo rm /etc/udev/rules.d/80-nvidia-pm.rules /etc/modprobe.d/nvidia-pm.conf && sudo systemctl disable nvidia-persistenced`, then reboot.
+
 **To go back after steps 3 to 5:** `sudo ~/dotfiles/hybrid_graphics/graphics.sh undo`, then reboot. After step 6 only a Timeshift snapshot brings optimus-manager back.
 
 ## If the desktop doesn't come back
@@ -107,7 +110,8 @@ It is also the likely cause of [the crash of 12 January 2026](../installation_gu
 ## Good to know
 
 * **What keeps the card awake:** a running CUDA program, `nvtop`, or a monitor connected to it. The card's sound, USB and USB-C parts already sleep by themselves.
-* **Some monitor ports may belong to the NVIDIA card.** They can only work once `nvidia_drm` is loaded. This hasn't been tested here.
+* **The NVIDIA card has ports of its own:** one HDMI and three DisplayPort connectors. They only work while `nvidia_drm` is loaded. Most likely the HDMI socket is one of them. No monitor has been tried yet.
+* **The Intel connector `DP-3` is switched off** with `video=DP-3:d` in the boot entry. The driver looked for a missing chip there, 2 seconds each time, which delayed the login screen by several seconds ([history](../claude_fixes/HISTORY.md)). If a monitor isn't found, take this option out first.
 * **Sunshine** is set to the Intel card by its position (`/dev/dri/by-path/pci-0000:00:02.0-render`). The short names like `renderD128` can change places when the second driver loads.
 * **One tool only.** No Bumblebee, no `xf86-video-intel`, no files in `/etc/X11/xorg.conf.d/`. `nvidia-prime` is enough.
 

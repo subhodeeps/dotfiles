@@ -29,7 +29,7 @@ A collection of configuration files for the terminal environment and desktop wor
 ```
 dotfiles/
 ├── .zshrc, starship.toml       # Shell and prompt (.p10k.zsh is the old prompt)
-├── .bashrc, .gitconfig, .makepkg.conf
+├── .bashrc, .gitconfig, .makepkg.conf, .latexmkrc
 ├── kitty/, fastfetch/, pet/    # App configs from ~/.config
 ├── btop/, micro/, bookokrat/   # The same, only the settings
 ├── kglobalshortcutsrc, kwinrc  # KDE shortcuts and Krohnkite rules
@@ -40,6 +40,7 @@ dotfiles/
 ├── scripts/                    # ~/scripts
 ├── vscode/                     # settings.json, keybindings.json, argv.json, extensions.txt,
 │                               # window-colors/ (own extension: Spacemacs theme, shades),
+│                               # ready-window/ (the last window, already loaded),
 │                               # mathematica-kernel/ (Mathematica in .ipynb notebooks)
 ├── zotero/                     # prefs.js, extensions.txt
 ├── venvs/                      # upgrade-numerics.sh + <env>.lock/ specs
@@ -49,6 +50,9 @@ dotfiles/
 ├── installation_guides/        # How this system was installed, NVIDIA crash recovery (see its README.md)
 ├── hybrid_graphics/            # How to use Intel and NVIDIA together (see its README.md)
 ├── performance_analysis/       # CPU heat and speed, battery health (see its README.md)
+├── simpletex/                  # Own VS Code extension: PDF beside LaTeX, with SyncTeX (see its README.md)
+├── tex_stuff/                  # How LaTeX works here: micro, bookokrat, VS Code, purrtex (see its README.md)
+├── workflow/                   # Records which program is used on which desktop (see its README.md)
 ├── claude_fixes/               # History of repairs with causes and way back, and the tools for it (see HISTORY.md)
 ├── screenshot/
 ├── utils/                      # Repairs (see the table below), script for the pictures above
@@ -64,9 +68,13 @@ dotfiles/
 | `./arch-maintenance.sh` | Menu for cleaning caches, logs and packages that nothing needs | once a month |
 | `sudo bash utils/fix-system.sh` | Repairs what the check of December 2026 found: snapshots, memory, boot entries, SSH. It lists every change, asks, and makes a snapshot first | once; a second run only does what is missing |
 | `hybrid_graphics/graphics.sh check` | Shows whether both graphics cards work ([guide](hybrid_graphics/README.md)) | after a kernel or NVIDIA update |
+| `claude_fixes/reapply.sh` | Finds own fixes that an update has undone. With `fix`, it sets them again ([history](claude_fixes/HISTORY.md)) | after an update of VS Code, kitty, Mathematica or Krohnkite, and on a new system |
 | `sudo python3 performance_analysis/cpu_limits.py test` | Measures heat and speed for 15 minutes ([results](performance_analysis/README.md)) | after cleaning the fans |
 | `python3 performance_analysis/battery_health.py` | Compares the battery with the day it was made ([report](performance_analysis/battery_health.md)) | by itself, on the 1st of each month |
 | `utils/keep-caffeine.sh now` | Checks that caffeine really keeps the screen on | by itself |
+| `claude_fixes/preload.sh` | Reads the big programs into memory, for a faster first start | by itself, at every login |
+| `code-ready off` | Ends the hidden VS Code ([why it is there](vscode/ready-window/README.md)) | before a long simulation |
+| `workflow/workflow.py` | Shows which programs are used on which desktop | when you like |
 
 ### Backup Workflow
 
@@ -169,9 +177,12 @@ cp vscode/argv.json ~/.vscode-oss/
 grep -vE '^(dotfiles|wolframresearch)\.' vscode/extensions.txt | xargs -n1 code --install-extension
 ```
 
-Two extensions aren't in the store of this build:
+These extensions aren't in the store of this build:
 
 * **Spacemacs theme and a shade for each window:** `vscode/window-colors/install.sh`. The settings above name this theme. It also adds `code-window`, the start command of the application menu, which avoids a slow start.
+* **PDF beside LaTeX, with SyncTeX:** `simpletex/install.sh` ([more](simpletex/README.md))
+* **The last window, already loaded:** `vscode/ready-window/install.sh` ([more](vscode/ready-window/README.md))
+* **GitLens off,** if it is installed: `python3 vscode/extensions-off.py`, while VS Code is closed
 * **Mathematica notebooks (`.vsnb`):** download the `.vsix` file from [Wolfram's release page](https://github.com/WolframResearch/vscode-wolfram/releases), then `code --install-extension <file>.vsix`. After an update of Mathematica, change `wolfram.systemPath` in the settings.
 
 The kernels for Jupyter notebooks, once the environments exist:

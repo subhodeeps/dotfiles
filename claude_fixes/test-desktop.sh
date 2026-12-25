@@ -16,7 +16,10 @@ start)
     chmod 700 "$N/rt"
     cp ~/.config/{kwinrc,kwinrulesrc,kdeglobals} "$N/cfg/" 2> /dev/null || true
     cp -r ~/.local/share/kwin/scripts "$N/data/kwin/" 2> /dev/null || true
+    # Draw on the Intel card, like the real desktop. It would take the NVIDIA card, which falsifies start times
+    node=$(realpath /dev/dri/by-path/pci-0000:00:02.0-render)
     setsid nohup env -u DISPLAY -u WAYLAND_DISPLAY "${settings[@]}" XDG_RUNTIME_DIR="$N/rt" XDG_CURRENT_DESKTOP=KDE \
+        KWIN_RENDER_NODES="$node" \
         KWIN_WAYLAND_NO_PERMISSION_CHECKS=1 KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1 \
         dbus-run-session -- bash "$(realpath "$0")" inside > "$N/log" 2>&1 < /dev/null &
     echo $! > "$N/pid"

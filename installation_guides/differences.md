@@ -53,7 +53,8 @@ Sources: pacman log, shell history, file dates and the current settings.
 3. 27 October: `optimus-manager-git` added on top. This is the part that later caused trouble.
 4. 23 December: Arch replaced `nvidia` with `nvidia-open`. Steam stopped working. Fixed with `nvidia-open-dkms` and the missing `linux-headers`.
 5. 12 January 2026: [no desktop for almost 4 hours](nvidia_crash_2026-01-12.md).
-6. 12 July 2026: optimus-manager set to `intel` and its service switched off. Its files are still active.
+6. 12 July 2026: optimus-manager set to `intel` and its service switched off. Its files stayed active.
+7. 25 December 2026: its files switched off too. `prime-run` works, and the driver `nvidia_drm` loads at the start.
 
 The [tutorial](arch_install_tutorial.md) goes straight to the simple version: `nvidia-open-dkms` and `nvidia-prime`, nothing else.
 
@@ -72,12 +73,12 @@ Its last revision is from 3 October 2024.
 
 ## Better than what this system does today
 
-The tutorial marks these as *Changed*. They are also worth fixing on the current system.
+The tutorial marks these as *Changed*. The first two groups were done on this system on 25 December 2026.
 
 **With [`hybrid_graphics/graphics.sh`](../hybrid_graphics/README.md):**
 
-* no optimus-manager
-* the NVIDIA card switches off when idle
+* no optimus-manager (switched off, the package is still installed)
+* the NVIDIA card switches off when idle (set up, not checked yet)
 
 **With `sudo bash ~/dotfiles/utils/fix-system.sh`:**
 

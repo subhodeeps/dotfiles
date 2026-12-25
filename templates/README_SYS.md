@@ -47,7 +47,7 @@ Intel draws the desktop. The NVIDIA card runs only the programs you start with `
 > [!WARNING]
 > **Don't install or enable optimus-manager.** It blocks the NVIDIA modules, also in Wayland sessions, and is the likely cause of the [crash of 12 January 2026](../installation_guides/nvidia_crash_2026-01-12.md).
 
-* **etc/udev/rules.d/80-nvidia-pm.rules** and **etc/modprobe.d/nvidia-pm.conf**: Together they let the NVIDIA card switch off when nothing uses it. They exist once you have run `graphics.sh sleep`.
+* **etc/udev/rules.d/80-nvidia-pm.rules** and **etc/modprobe.d/nvidia-pm.conf**: Together they let the NVIDIA card switch off when nothing uses it. `graphics.sh sleep` writes them.
   * *Apply*: `sudo systemctl enable nvidia-persistenced`, then reboot.
   * *Verify*: `cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status` shows `suspended` after a minute without use.
 
@@ -143,7 +143,7 @@ uv pip install -r <label>-requirements.txt --python <path>/bin/python
 Configurations located in the EFI System Partition under `/loader/` (find the ESP with `sudo bootctl -p`). `random-seed` is excluded from the backup on purpose.
 
 * **loader/loader.conf**: Default entry, timeout and editor settings.
-* **loader/entries/\*.conf**: Kernel, initramfs and kernel parameters for each boot entry.
+* **loader/entries/\*.conf**: Kernel, initramfs and kernel parameters for each boot entry. `sort-key` sets the order in the menu. `video=DP-3:d` is only for the ThinkPad P15 Gen 1: it leaves out a dead screen connector that delayed the login screen.
   * Entries name the root partition (`root=UUID=...`). As in `fstab`, replace `ID-FROM-LSBLK` with the current ID from `lsblk -f`.
   * *Restore*: `ESP=$(sudo bootctl -p)`, then `sudo cp loader/loader.conf "$ESP/loader/"` and copy the edited entries into `"$ESP/loader/entries/"`.
 * *Post-restore*: On a fresh install run `sudo bootctl install`; on an existing one run `sudo bootctl update` to ensure the bootloader is correctly synchronized.
@@ -159,4 +159,6 @@ systemctl list-unit-files --state=enabled --no-legend | awk '{print $1}' | diff 
 
 * **etc/systemd/system/**: Own services, which no package brings back.
   * *Restore*: `sudo cp etc/systemd/system/<name> /etc/systemd/system/`, then `sudo systemctl daemon-reload && sudo systemctl enable --now <name>`
+* **etc/systemd/system/fprintd.service.d/stop.conf**: The fingerprint service gets 5 seconds to stop, not 90. It used to hold up the shutdown.
+  * *Restore* this and the two boot settings above: `sudo ~/dotfiles/claude_fixes/reapply.sh system`
 * **etc/ssh/sshd_config.d/10-keys-only.conf**: No logins with a password. Copy your SSH key to this computer and test it **before** you restore this file.

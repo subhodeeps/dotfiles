@@ -107,6 +107,14 @@ on() { systemctl --user is-enabled --quiet "$1"; }
 speakers() { ! grep -qs 'P15 Gen 1' /sys/class/dmi/id/product_version || { on speaker-output.service && on filter-chain.service &&
     cmp -s <(sed 's#"[^"]*\.irs"#"FILTER"#' ~/.config/pipewire/filter-chain.conf.d/speakers.conf) "$here/speakers/speakers.conf"; }; }
 preload() { on preload.service; }
+weight=~/.config/systemd/user/kitty-.scope.d/weight.conf
+weight() { cmp -s "$here/terminal-weight.conf" "$weight"; }
+weight_fix() { mkdir -p "${weight%/*}" && cp "$here/terminal-weight.conf" "$weight" && systemctl --user daemon-reload; }
+ready() { on code-ready.service && cmp -s "$dots/vscode/ready-window/code-ready" ~/.local/bin/code-ready; }
+extensions() { [ ! -d ~/.vscode-oss/extensions ] || python3 -I "$dots/vscode/extensions-off.py" check; }
+simpletex() { compgen -G "$HOME/.vscode-oss/extensions/dotfiles.simpletex-*/pdfjs/pdf.min.mjs" && cmp -s "$dots/simpletex/extension.js" ~/.vscode-oss/extensions/dotfiles.simpletex-*/extension.js; }
+synctex() { grep -qs -- "-synctex=1" ~/.latexmkrc; }
+workflow() { [ "$(kreadconfig6 --file kwinrc --group Plugins --key workflow-logEnabled)" = true ] && cmp -s "$dots/workflow/workflow-log/contents/code/main.js" ~/.local/share/kwin/scripts/workflow-log/contents/code/main.js; }
 caffeine() { on keep-caffeine.service; }
 battery() { on battery-health.timer; }
 types="text/plain text/x-ini application/toml application/yaml application/x-yaml application/json text/x-systemd-unit"
@@ -115,6 +123,8 @@ micro_default_fix() { xdg-mime default micro.desktop $types; }
 
 mkdir -p $apps ~/.local/bin
 item "VS Code: theme, shades and start command" code_menu "$dots/vscode/window-colors/install.sh"
+item "VS Code: last window loaded in the background" ready "$dots/vscode/ready-window/install.sh"
+item "VS Code: slowest extensions off" extensions "python3 -I $dots/vscode/extensions-off.py"
 item "VS Code: path of the newest Mathematica" code_wolfram code_wolfram_fix
 item "Mathematica: menu entry without the start picture" wolfram_menu wolfram_menu_fix
 item "Mathematica: kernel for .ipynb notebooks" wolfram_kernel "$dots/vscode/mathematica-kernel/install.sh"
@@ -122,6 +132,10 @@ item "kitty: icon" kitty_menu kitty_menu_fix
 item "Windows: tiling, virtual desktops, window rules (from the next login)" windows "$here/window-settings.sh"
 item "Speakers: filter for clearer sound" speakers "$here/speakers/install.sh"
 item "First start after a boot: program files in memory" preload "$here/preload.sh install"
+item "Windows have priority over programs in a terminal (new terminals)" weight weight_fix
+item "LaTeX: PDF and jumps in VS Code (simpletex)" simpletex "$dots/simpletex/install.sh"
+item "LaTeX: SyncTeX data from latexmk" synctex "cp $dots/.latexmkrc $HOME/.latexmkrc"
+item "Workflow recording (desktops and programs)" workflow "$dots/workflow/workflow.py install"
 item "caffeine: keep the screen on after a restart of KDE's power service" caffeine "$dots/utils/keep-caffeine.sh install"
 item "Battery: monthly report" battery "/usr/bin/python3 $dots/performance_analysis/battery_health.py install"
 item "Config files open in micro" micro_default micro_default_fix
