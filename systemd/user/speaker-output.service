@@ -1,0 +1,12 @@
+[Unit]
+Description=Filter for the built-in speakers, none for headphones
+After=filter-chain.service pipewire-pulse.service
+Wants=filter-chain.service
+
+[Service]
+ExecStart=%h/.local/bin/speaker-output
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

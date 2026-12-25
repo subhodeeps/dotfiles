@@ -1,0 +1,13 @@
+[Unit]
+Description=Allow Sunshine ports only over Tailscale
+Wants=network-pre.target
+Before=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/nft -f /etc/sunshine-guard.nft
+ExecStop=/usr/bin/nft destroy table inet sunshine_guard
+
+[Install]
+WantedBy=multi-user.target

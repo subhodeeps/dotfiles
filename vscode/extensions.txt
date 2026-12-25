@@ -3,7 +3,9 @@ adpyke.codesnap
 bierner.markdown-mermaid
 catppuccin.catppuccin-vsc
 davidanson.vscode-markdownlint
+dotfiles.window-colors
 dracula-theme.theme-dracula
+eamodio.gitlens
 esbenp.prettier-vscode
 foam.foam-vscode
 haskell.haskell
@@ -27,4 +29,5 @@ oderwat.indent-rainbow
 redhat.vscode-yaml
 unifiedjs.vscode-mdx
 vscode-icons-team.vscode-icons
+wolframresearch.wolfram
 yzhang.markdown-all-in-one

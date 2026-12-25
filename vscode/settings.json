@@ -1,44 +1,77 @@
 {
-    "terminal.integrated.commandsToSkipShell": [
-        "language-julia.interrupt"
-    ],
-    "julia.symbolCacheDownload": true,
-    "julia.enableCrashReporter": true,
-    "julia.enableTelemetry": true,
-    "workbench.iconTheme": "vscode-great-icons",
-    "[csv]": {
-        "editor.inlayHints.maximumLength": 0
-    },
-    "json.schemaDownload.trustedDomains": {
-        "https://developer.microsoft.com/json-schemas/": true,
-        "https://github.com": true,
-        "https://json-schema.org/": true,
-        "https://json.schemastore.org/": true,
-        "https://raw.githubusercontent.com/devcontainers/spec/": true,
-        "https://raw.githubusercontent.com/microsoft/vscode/": true,
-        "https://schemastore.azurewebsites.net/": true,
-        "https://www.schemastore.org/": true
-    },
-    "[jsonc]": {
-        "editor.defaultFormatter": "vscode.json-language-features"
-    },
-    "security.workspace.trust.untrustedFiles": "open",
-    "git.enableSmartCommit": true,
-    "[markdown]": {
-        "editor.defaultFormatter": "DavidAnson.vscode-markdownlint"
-    },
-    "llama-vscode.enabled": false,
-    "github.copilot.enable": {
-        "*": false,
-        "plaintext": false,
-        "markdown": false,
-        "scminput": false
-    },
-    "github.copilot.nextEditSuggestions.eagerness": "low",
-    "continue.enableNextEdit": false,
-    "continue.enableTabAutocomplete": true,
-    "terminal.integrated.fontFamily": "JetBrainsMonoNL Nerd Font Mono",
-    "workbench.colorTheme": "Dracula Theme Soft"
+  // Look
+  "workbench.iconTheme": "vscode-icons",
+  "workbench.colorTheme": "Spacemacs Dark",
 
+  // Each window has its own shade on the icon strip and the border (see dotfiles/vscode/window-colors).
+  // The border only shows when VS Code draws the window buttons itself.
+  "window.controlsStyle": "custom",
+  "window.confirmSaveUntitledWorkspace": false,
+  "workbench.startupEditor": "none",
 
+  // Fonts: the same JetBrains Mono as in kitty
+  "editor.fontFamily": "'JetBrainsMonoNL Nerd Font', 'JetBrains Mono', monospace",
+  "editor.fontSize": 15,
+  "editor.lineHeight": 1.6,
+  "terminal.integrated.fontFamily": "'JetBrainsMonoNL Nerd Font Mono', monospace",
+  "terminal.integrated.fontSize": 15,
+  "debug.console.fontFamily": "'JetBrainsMonoNL Nerd Font Mono', monospace",
+  "notebook.output.fontFamily": "'JetBrainsMonoNL Nerd Font Mono', monospace",
+
+  // Wrap long lines everywhere
+  "editor.wordWrap": "on",
+  "editor.wrappingIndent": "indent",
+  "diffEditor.wordWrap": "on",
+  "notebook.output.wordWrap": true,
+
+  // Prettier formats these files when you save. Julia and Python aren't in its range.
+  "[json][jsonc][yaml][html][css][scss][less][javascript][javascriptreact][typescript][typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true,
+  },
+  // Markdown only when you ask for it (Ctrl+Shift+I). Prettier damages some formulas, for example $r_*$ becomes $r\__$.
+  "[markdown][mdx]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": false,
+  },
+  // Terminal: "noop" lets Ctrl+C do nothing when no text is selected (see keybindings.json)
+  "terminal.integrated.commandsToSkipShell": [
+    "language-julia.interrupt",
+    "noop",
+  ],
+
+  // Less work in the background
+  "chat.disableAIFeatures": true,
+  "files.watcherExclude": {
+    "**/.venv/**": true,
+    "**/__pycache__/**": true,
+  },
+  "search.exclude": {
+    "**/.venv": true,
+    "**/__pycache__": true,
+    "**/*.jld2": true,
+    "**/*.h5": true,
+  },
+
+  // Languages
+  "python.languageServer": "None",
+  "julia.symbolCacheDownload": true,
+  "julia.enableTelemetry": true,
+  "[csv]": {
+    "editor.inlayHints.maximumLength": 0,
+  },
+  // The extension looks for Mathematica only up to version 14.3. Change this path after an update of Mathematica.
+  "wolfram.systemPath": "/usr/local/Wolfram/Wolfram/15.0",
+  "wolfram.mcp.serverEnabled": false,
+  "editor.unicodeHighlight.allowedCharacters": {
+    "α": true,
+  },
+
+  // Files and Git
+  "files.exclude": {
+    ".claude": true,
+    ".gemini": true,
+  },
+  "foam.files.exclude": [],
+  "gitlens.graph.details.location": "auto",
 }

@@ -1,0 +1,33 @@
+[6f1c1d5e-6a39-4b0c-9a55-2f0f3f6c7a01]
+Description=Zotero: do not tile the messages of extensions
+fsplevel=4
+fsplevelrule=2
+skippager=true
+skippagerrule=2
+skiptaskbar=true
+skiptaskbarrule=2
+title=Progress
+titlematch=1
+wmclass=Zotero
+wmclassmatch=1
+
+[6f1c1d5e-6a39-4b0c-9a55-2f0f3f6c7a02]
+Description=calibre: do not tile the start picture
+skippager=true
+skippagerrule=2
+skiptaskbar=true
+skiptaskbarrule=2
+title=calibre
+titlematch=1
+wmclass=calibre-gui
+wmclassmatch=1
+
+[8dfa03fd-3165-4719-b203-25194be073b3]
+Description=All windows follow me!
+desktops=\\0
+desktopsrule=3
+wmclasscomplete=true
+wmclassmatch=1
+
+[General]
+Order=8dfa03fd-3165-4719-b203-25194be073b3,6f1c1d5e-6a39-4b0c-9a55-2f0f3f6c7a01,6f1c1d5e-6a39-4b0c-9a55-2f0f3f6c7a02

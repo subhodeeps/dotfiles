@@ -78,8 +78,8 @@ norm() {
 
 # Guard: the venv breaks when the base Python is upgraded
 "$PY" -c 'import sys' 2>/dev/null || {
-  echo "venv Python is broken (system Python upgraded?). Rebuild with:" >&2
-  echo "  uv venv --clear $ENV --python /usr/bin/python" >&2
+  echo "venv Python is broken (its Python is gone?). Rebuild with:" >&2
+  echo "  uv venv --clear $ENV --managed-python --python 3.14" >&2
   echo "  $(basename "$0") -e $NAME -r $ROOT" >&2
   exit 1; }
 

@@ -1,0 +1,19 @@
+#!/bin/sh
+unit=remote-lid-inhibit.service
+
+status() {
+    if systemctl is-active --quiet "$unit" &&
+       systemd-inhibit --list --no-pager | grep -Fq RemoteSSH; then
+        echo "ACTIVE: remote sleep inhibition is running."
+        return 0
+    fi
+    echo "INACTIVE: remote sleep inhibition is not running."
+    return 1
+}
+
+case "${1:-status}" in
+    on)     sudo systemctl start "$unit" || exit 1; sleep 1; status ;;
+    off)    sudo systemctl stop "$unit"  || exit 1; sleep 1; status ;;
+    status) status ;;
+    *)      echo "usage: remote-mode on|off|status" >&2; exit 2 ;;
+esac

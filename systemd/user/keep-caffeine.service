@@ -1,0 +1,11 @@
+[Unit]
+Description=Renew the request of caffeine when the power service of KDE restarts
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart="/home/subhodeep/dotfiles/utils/keep-caffeine.sh" watch
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

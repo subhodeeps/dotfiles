@@ -1,0 +1,9 @@
+kwin/scripts/krohnkite
+kwin/scripts/one-desktop
+kwin/scripts/rememberwindowpositions
+plasma/look-and-feel/archsimpleblue
+plasma/look-and-feel/Illusion
+plasma/plasmoids/com.github.exequtic.apdatifier
+plasma/plasmoids/luisbocanegra.audio.visualizer
+plasma/plasmoids/org.kde.olib.thermalmonitor
+plasma/plasmoids/org.ruiny.NowPlaying

@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Starts VS Code from the application menu, and does two things that VS Code can't do itself:
+#   1. A new window without a folder has its own shade right away.
+#   2. A Markdown preview doesn't slow the start down (see "The start" in README.md).
+data=${VSCODE_PORTABLE:+$VSCODE_PORTABLE/user-data}
+data=${data:-$HOME/.config/Code - OSS}
+used=$data/User/globalStorage/dotfiles.window-colors
+shades=${XDG_DATA_HOME:-$HOME/.local/share}/window-colors
+
+new=
+if ! grep -qs code.mjs "/proc/$(cat "$data/code.lock" 2> /dev/null)/cmdline"; then
+    # VS Code isn't running. It is about to open the windows of the last time again. If a rendered Markdown file is
+    # on top in one of them, show the text of the file instead.
+    new=$(/usr/bin/python3 -I - "$data/User/globalStorage/storage.json" "$data"/User/workspaceStorage/*/state.vscdb 2> /dev/null <<'PY'
+import json, sqlite3, sys, urllib.parse
+
+KEY, TEXT = "memento/workbench.parts.editor", "workbench.editors.files.fileEditorInput"
+
+def groups(node):
+    if node["type"] == "leaf":
+        yield node["data"]
+    else:
+        for child in node["data"]:
+            yield from groups(child)
+
+def show_text(group):
+    tabs, order = group["editors"], group["mru"]
+    values = [json.loads(tab.get("value") or "{}") for tab in tabs]
+    top = values[order[0]]
+    if top.get("viewType") != "vscode.markdown.preview.editor":
+        return False
+    path = top["editorResource"]["path"]
+    for i, tab in enumerate(tabs):
+        if tab["id"] == TEXT and values[i]["resourceJSON"]["path"] == path:
+            order.remove(i) # the file is also open as text: put that tab on top
+            order.insert(0, i)
+            return True
+    file = {"$mid": 1, "fsPath": path, "external": "file://" + urllib.parse.quote(path), "path": path, "scheme": "file"}
+    tabs[order[0]].update(id=TEXT, value=json.dumps({"resourceJSON": file, "encoding": "utf8"}))
+    return True
+
+for name in sys.argv[2:]:
+    try:
+        with sqlite3.connect(name, timeout=0.2) as db:
+            state = json.loads(db.execute("SELECT value FROM ItemTable WHERE key = ?", (KEY,)).fetchone()[0])
+            if any([show_text(group) for group in groups(state["editorpart.state"]["serializedGrid"]["root"])]):
+                db.execute("UPDATE ItemTable SET value = ? WHERE key = ?", (json.dumps(state), KEY))
+    except Exception:
+        pass # no tabs, or a newer VS Code that stores them differently: leave everything as it is
+
+# Were only empty windows open the last time? Then this start opens a new window.
+try:
+    last = json.load(open(sys.argv[1]))["windowsState"]
+    windows = last.get("openedWindows", []) + [last.get("lastActiveWindow", {})]
+    if not any(window.keys() & {"folder", "workspaceIdentifier", "backupPath"} for window in windows):
+        print("yes")
+except Exception:
+    pass
+PY
+    )
+else
+    new=yes
+fi
+if [[ $new && ( -z $* || $* == --new-window ) ]] && [ -f "$shades/0.json" ]; then
+    n=$(cat "$used/next" 2> /dev/null || echo 0)
+    for _ in {1..36}; do [ -e "$used/$((n % 36))" ] && n=$((n + 1)); done
+    window=$data/Workspaces/$(date +%s%3N)
+    mkdir -p "$used" "$window"
+    echo $(((n + 1) % 36)) > "$used/next"
+    cp "$shades/$((n % 36)).json" "$window/workspace.json"
+    set -- --new-window "$window/workspace.json"
+fi
+exec /usr/bin/code "$@"

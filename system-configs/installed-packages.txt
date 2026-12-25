@@ -46,6 +46,7 @@ gcc-fortran
 gimp
 git
 git-lfs
+github-cli
 glances
 glib2-devel
 glow
@@ -88,7 +89,6 @@ lib32-giflib
 lib32-gtk3
 lib32-jack2
 lib32-libavc1394
-lib32-libcaca
 lib32-libjpeg-turbo
 lib32-libpulse
 lib32-libraw1394
@@ -209,6 +209,7 @@ tigervnc
 timeshift
 timeshift-autosnap
 tldr
+tmux
 ttf-jetbrains-mono-nerd
 ufw
 unarchiver
@@ -231,7 +232,7 @@ xf86-video-intel
 xorg-xinit
 xpad
 yay
-zotero-bin
+zotero
 zoxide
 zram-generator
 zsh

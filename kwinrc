@@ -12,17 +12,23 @@ Rows=1
 
 [Plugins]
 krohnkiteEnabled=true
-rememberwindowpositionsEnabled=true
+one-desktopEnabled=true
+rememberwindowpositionsEnabled=false
 slidebackEnabled=true
 wobblywindowsEnabled=true
 
 [Script-krohnkite]
+floatSkipPagerWindows=true
+floatedWindowsLayer=1
+floatingClass=[wolfram],xpad,steam
+floatingTitle=Picture in picture,Picture-in-picture,Picture-in-Picture
 monocleMaximize=false
 screenGapBetween=5
 screenGapBottom=5
 screenGapLeft=5
 screenGapRight=5
 screenGapTop=5
+tiledWindowsLayer=1
 
 [Tiling][08ee62e7-6778-490b-851f-0c1bff27f4c6][]
 padding=4

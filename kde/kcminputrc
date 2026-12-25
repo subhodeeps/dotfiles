@@ -1,0 +1,5 @@
+[Libinput][2][10][TPPS/2 Elan TrackPoint]
+PointerAcceleration=0.800
+
+[Mouse]
+X11LibInputXAccelProfileFlat=true

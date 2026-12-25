@@ -13,12 +13,28 @@ A split is one of several terminals inside a tab.
 | Ctrl+Shift+W | close the split |
 | Ctrl+D, or `exit` | end the shell, which also closes its split |
 | Ctrl+Shift+] and Ctrl+Shift+[ | next and previous split |
-| Ctrl+Shift+R | change the size of the split, with the keys shown on the screen |
 | Ctrl+Shift+L | next layout, which arranges the splits in another way |
 | Ctrl+Shift+T | new tab |
 | Ctrl+Shift+Q | close the tab with all its splits |
 | Ctrl+Shift+Right and Ctrl+Shift+Left | next and previous tab |
 | Ctrl+Shift+N | new window |
+
+## Size
+
+Krohnkite tiles the windows, so when one grows, its neighbours shrink. A window that is alone on the desktop always fills it. To give a window any size you like, press Meta+F first.
+
+| Key or mouse | Action |
+|---|---|
+| Drag the edge of the window | change the size of the window |
+| Meta + right mouse button, and drag | the same, from anywhere in the window |
+| Meta+Ctrl+L and Meta+Ctrl+H | grow and shrink the width of the window (Krohnkite) |
+| Meta+Ctrl+J and Meta+Ctrl+K | grow and shrink the height of the window (Krohnkite) |
+| Meta+F | take the window out of the tiling, and put it back (Krohnkite) |
+| Drag the line between two splits | change the size of the splits |
+| Ctrl+Shift+Alt+Right and Ctrl+Shift+Alt+Left | grow and shrink the width of the split (own) |
+| Ctrl+Shift+Alt+Up and Ctrl+Shift+Alt+Down | grow and shrink the height of the split (own) |
+| Ctrl+Shift+Alt+Home | all splits back to the same size (own) |
+| Ctrl+Shift+R | change the size of the split, with the keys shown on the screen |
 
 ## Text and tools
 

@@ -1,0 +1,6 @@
+[Unit]
+Description=Temporary lid and sleep inhibition for remote access
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/systemd-inhibit --what=handle-lid-switch:sleep --mode=block --who=RemoteSSH --why="Remote access session" /usr/bin/sleep infinity

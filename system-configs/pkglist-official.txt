@@ -45,6 +45,7 @@ gcc-fortran
 gimp
 git
 git-lfs
+github-cli
 glances
 glib2-devel
 glow
@@ -181,6 +182,7 @@ throttled
 tigervnc
 timeshift
 tldr
+tmux
 ttf-jetbrains-mono-nerd
 ufw
 unarchiver
@@ -202,6 +204,7 @@ xdg-desktop-portal-kde
 xf86-video-intel
 xorg-xinit
 xpad
+zotero
 zoxide
 zram-generator
 zsh

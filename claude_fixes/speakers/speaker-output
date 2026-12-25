@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Chooses the output with the filter for the built-in speakers, and the one without it for headphones: both hang on the
+# same sound chip. It only acts when headphones are plugged in or out, so another choice of yours stays.
+plain=alsa_output.pci-0000_00_1f.3.analog-stereo
+clear=speakers_clear
+port() { pactl list sinks | awk -v sink="$plain" '/^Sink #/ {ours = 0} $1 == "Name:" {ours = $2 == sink} ours && /Active Port:/ {print $3}'; }
+choose() {
+    case $(pactl get-default-sink) in "$plain" | "$clear" | "") ;; *) return ;; esac # Bluetooth or a screen: leave it
+    case $1 in
+        *headphones*) pactl set-default-sink "$plain" ;;
+        *speaker*) pactl set-default-sink "$clear" ;;
+    esac
+}
+for _ in {1..40}; do pactl list short sinks 2> /dev/null | grep -q "$clear" && break; sleep 0.25; done
+before=$(port)
+choose "$before"
+[ "${1:-}" = once ] && exit
+pactl subscribe | grep --line-buffered -E "on (card|sink) #" | while read -r _; do
+    now=$(port)
+    [ "$now" = "$before" ] || { before=$now; choose "$now"; }
+done

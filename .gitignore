@@ -9,3 +9,6 @@ rmlint.sh
 rmlint.json
 rmlint-*.json
 rmlint-*.sh
+
+# Written by fetch_pkgbuilds.sh
+aur_pkgbuilds_to_inspect.txt

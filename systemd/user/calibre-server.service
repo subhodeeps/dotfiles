@@ -1,0 +1,14 @@
+[Unit]
+Description=calibre content server
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/calibre-server --listen-on 127.0.0.1 \
+    --port 8080 \
+    /mnt/nvme0/Docs/Calibre_Library/Acad_Library \
+    /mnt/nvme0/Docs/Calibre_Library/Kindle_Library
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

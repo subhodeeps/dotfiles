@@ -1,0 +1,10 @@
+[Unit]
+Description=Read the files of the big programs into memory
+
+[Service]
+Type=oneshot
+ExecStart=/home/subhodeep/dotfiles/claude_fixes/preload.sh
+Nice=10
+
+[Install]
+WantedBy=default.target

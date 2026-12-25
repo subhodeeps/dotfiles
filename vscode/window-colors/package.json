@@ -1,0 +1,52 @@
+{
+  "name": "window-colors",
+  "displayName": "Window Colors",
+  "description": "Gives the icon strip and the border of every window their own shade. With the dark Spacemacs theme.",
+  "version": "1.3.0",
+  "publisher": "dotfiles",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "The window gets its shade when you trust the folder."
+    }
+  },
+  "contributes": {
+    "themes": [
+      {
+        "label": "Spacemacs Dark",
+        "uiTheme": "vs-dark",
+        "path": "./spacemacs-dark.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "windowColors.newWindow",
+        "category": "Window Colors",
+        "title": "New Window"
+      },
+      {
+        "command": "windowColors.next",
+        "category": "Window Colors",
+        "title": "Another Shade for This Window"
+      },
+      {
+        "command": "windowColors.remove",
+        "category": "Window Colors",
+        "title": "No Shade for This Window"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "windowColors.newWindow",
+        "key": "ctrl+shift+n"
+      }
+    ]
+  }
+}

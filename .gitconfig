@@ -1,0 +1,9 @@
+[user]
+	name = subhodeeps
+	# The mail address is left out. Set it with: git config --global user.email <address>
+[credential "https://github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential

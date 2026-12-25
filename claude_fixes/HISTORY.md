@@ -1,0 +1,224 @@
+# History of fixes
+
+What Claude Code and I repaired on this laptop: the problem, the cause, the fix, how it was checked, and the way back. New entries go to the end.
+
+System: ThinkPad P15 Gen 1, Arch Linux, KDE Plasma 6.8 on Wayland with Krohnkite. **As of 25 December 2026, 09:30.**
+
+| Tool in this folder | What it does |
+|---|---|
+| [`film.py`](film.py) | Films how a program starts and says when it was drawn |
+| [`test-desktop.sh`](test-desktop.sh) | An invisible desktop for tests like that |
+| [`reapply.sh`](reapply.sh) | Finds fixes that an update or a new installation has undone, and sets them again |
+| [`preload.sh`](preload.sh) | Reads the big programs into memory at login |
+| [`speakers/`](speakers/) | The filter for the built-in speakers |
+| [`window-settings.sh`](window-settings.sh) | Sets everything from "Windows and tiling" below again, for example on a new system |
+
+## Fixes that can get lost
+
+Run `claude_fixes/reapply.sh` after such an update, or on a new system after copying the dotfiles. It only shows what is missing. `reapply.sh fix` sets it again. `arch-maintenance.sh` also runs the check when you leave it.
+
+| Fix | Lost after |
+|---|---|
+| Mathematica: start without picture, path in VS Code | a new version, because the number is in the paths |
+| Mathematica in `.ipynb` | only a new installation. It finds the newest version itself |
+| VS Code: theme, shades, `code-window` | a new installation, or an update that changes the menu entry |
+| kitty's icon | the same |
+| Tiling, virtual desktops, window rules | a new installation. An update of Krohnkite can rename its settings |
+| Preloading, speakers, caffeine, battery report, micro as default | a new installation |
+| Boot menu order, 5 seconds for the fingerprint service | a new installation: `sudo claude_fixes/reapply.sh system` |
+
+Updates of Arch packages don't touch files in the home folder, in `/etc/systemd/system` or our own boot entries.
+
+## Still open
+
+- [x] Restarted at 09:05 with the kernel 7.3.10. The window settings are active, and Zotero's message floats.
+- [ ] Mathematica's window and the screenshot tool: confirmed in the test desktop only.
+- [ ] The first start after a boot still feels slow, although the files are in memory. Which program, and why, is open.
+- [ ] The login screen comes late, see below.
+- [ ] optimus-manager, as the last step: [`hybrid_graphics/README.md`](../hybrid_graphics/README.md)
+- [ ] `rmlint` is still 2.10.3 from the AUR. `rmlint-git` had 2.11.0. Read the package diff before building it.
+- [ ] Clean the fans and vents, then repeat the heat test.
+
+No fix found:
+
+- VS Code shows its frame after 0.7 s and text and icons after 1.6 s.
+- Mathematica opens a notebook after 6.6 s. For about 2 s of that, none of its processes works: they only wait for each other. It is the same with empty settings.
+- calibre needs 2.6 s (its 13 plugins cost 0.3 s of that), and Zotero 3.5 s until the list of papers is there.
+
+---
+
+## 24 December 2026, evening
+
+### Updates
+
+| What | Result |
+|---|---|
+| 14 AUR packages | Build recipes and the downloaded packages compared with the installed versions **before** the installation. Nothing malicious found |
+| `lib32-imlib2` | Held back: its dependencies needed an older `libarchive`. It is no longer installed |
+| Zotero | Changed from the AUR package to Arch's own (`extra`). Library checked before and after |
+| Julia | 1.13.3 to 1.13.5 with the same packages |
+
+Rule since then: read the diff of an AUR package first, then install it. `arch-maintenance.sh` shows the files before it builds, and `fetch_pkgbuilds.sh` shows what changed.
+
+### Check of the whole system
+
+The result is [`utils/fix-system.sh`](../utils/fix-system.sh). It lists every change, asks, makes a snapshot, and undoes a step if its check fails. It ran on 25 December at 07:54. It covers:
+
+- Timeshift's weekly snapshots and the cleaning of old package versions
+- `zswap` off, because `zram` already compresses the memory
+- leftover `.pacnew` files, and packages that nothing needs
+- after every kernel update: copy both kernels to the EFI partition and compare the copies
+- a recovery shell and keyboard drivers in the start image
+- two more entries in the boot menu: the LTS kernel, and GRUB for older snapshots
+
+Old versions of the changed files: `/var/backups/fix-system/<date>`.
+
+### Guides and measurements
+
+| Where | What |
+|---|---|
+| [`installation_guides/`](../installation_guides/README.md) | How this system was installed, differences from the guide, the NVIDIA crash of January. Compare them with the Arch Wiki from time to time |
+| [`performance_analysis/`](../performance_analysis/README.md) | Heat: keep 56 W and 93 °C, start Julia with 6 threads, leave `thinkfan` off. A limit of 41 W would be 14 % slower |
+| [`battery_health.md`](../performance_analysis/battery_health.md) | 87.7 % of the new battery is left. A timer repeats the check every month |
+| [`hybrid_graphics/`](../hybrid_graphics/README.md) | Intel and NVIDIA together |
+
+### kitty
+
+**Problem:** the window could not be resized with the mouse, and its teal border stayed behind while dragging.
+**Cause:** `hide_window_decorations yes` removes the edge for the mouse. And kitty waited before it drew again.
+**Fix:** `titlebar-only` and `resize_debounce_time 0 0`. Shortcuts for the splits are in [`kitty/SHORTCUTS.md`](../kitty/SHORTCUTS.md).
+
+### The screen turned off although caffeine was on
+
+**Cause:** caffeine asks KDE's power service to keep the screen on. When that service restarts, the request is lost, and caffeine doesn't notice.
+**Fix:** [`utils/keep-caffeine.sh`](../utils/keep-caffeine.sh) runs in the background and renews the request.
+**Not tested:** waking up from sleep.
+
+---
+
+## 25 December 2026, night
+
+### VS Code
+
+It now comes from Arch (`code`) instead of the AUR.
+
+| Problem | Fix |
+|---|---|
+| Prettier did nothing | Set as the formatter for each language. Markdown only on request (Ctrl+Shift+I), because it damages formulas |
+| Fonts, line wrapping, terminal | JetBrains Mono as in kitty, wrapping on, the same copy and paste keys as in kitty |
+| Jupyter kernels often failed | `argv.json` unlocks the functions that the Jupyter and Python extensions need. Every kernel ran a test cell |
+| Old Python environments | Replaced by `uv` environments with the same package versions and uv's own Python |
+| Mathematica in `.vsnb` | Wolfram's extension. `wolfram.systemPath` in the settings names the version, so change it after an update |
+| Mathematica in `.ipynb` | Our own kernel: [`vscode/mathematica-kernel/`](../vscode/mathematica-kernel/) |
+| Windows look alike | Spacemacs theme and 36 dark shades: [`vscode/window-colors/`](../vscode/window-colors/README.md) |
+
+### VS Code: the text appeared after 5 seconds
+
+**Cause:** a Markdown file was open as a preview when the window was closed. At the next start, the preview has to wait for all the Markdown extensions.
+**Fix:** `code-window`, the start command of the application menu, shows the text of the file instead.
+**Checked:** 1.7 to 1.8 s instead of 5.2 s, in alternating runs.
+
+---
+
+## 25 December 2026, morning
+
+### Boot menu and shutdown
+
+| Problem | Cause | Fix |
+|---|---|---|
+| GRUB on top of the boot menu | `fix-system.sh` added the entries without an order | `sort-key` in the entries: Arch, LTS, GRUB |
+| Shutdown waited 80 seconds | The fingerprint service hung and ignored the stop signal, also on 4 and 7 December | `/etc/systemd/system/fprintd.service.d/stop.conf` with `TimeoutStopSec=5` |
+
+`fix-system.sh` doesn't contain these two, so on a new system run `sudo claude_fixes/reapply.sh system` after it. Way back for the second one: delete the folder `fprintd.service.d` and run `sudo systemctl daemon-reload`.
+
+### Windows and tiling
+
+Everything here is in [`window-settings.sh`](window-settings.sh). Each problem was first reproduced in the test desktop.
+
+| Problem | Cause | Fix |
+|---|---|---|
+| Windows opened and minimised themselves | The add-on "Remember Window Positions" restored the last state, also "minimised" | Add-on off. Krohnkite sets the positions anyway |
+| Apps opened on another desktop | The same add-on restored the last desktop | The same |
+| After a click in the taskbar, a window was on two desktops | KWin adds the current desktop instead of moving the window | Our own small script, [`one-desktop/`](one-desktop/) |
+| A folder opened behind the screenshot window | Krohnkite keeps tiled windows below all others | `tiledWindowsLayer=1` (normal) |
+| Mathematica: black area below the welcome window | Tiling stretches it, but its content has a fixed size | No tiling for Mathematica |
+| xpad notes and Steam's small windows were tiled | The same | No tiling for xpad and Steam |
+| A message of a Zotero extension took half of the screen | It is a normal window for KWin | Window rule for this message |
+| calibre's start picture was stretched | The same | Window rule for this picture |
+
+Meta+F tiles a single window anyway, or takes it out of the tiling.
+
+**Don't reload Krohnkite while it runs.** The old copy stays active with the old settings, and both move the windows. Log out instead.
+
+**Way back:** `~/.config/kwinrc.before-2026-12-25` and `~/.config/kwinrulesrc.before-2026-12-25`.
+
+### Why do all apps take so long to open?
+
+Measured with `film.py`, in seconds from the start command. Small programs are there at once. The big ones have two shared brakes, the disk after a boot and the heat, see below. The rest is their own loading time.
+
+| Program | First picture | Complete | Now |
+|---|---|---|---|
+| Kate, Dolphin | 0.2 to 0.3 | 0.5 | unchanged |
+| VS Code, empty window | 0.7 | 4.0 | **1.4** |
+| VS Code, window with files | 0.7 | text and icons 1.6, file list 1.8 | unchanged |
+| calibre | 1.9 | 2.6 | unchanged |
+| Zotero | 1.2 | usable 1.7, list of papers 3.5 | unchanged |
+| Mathematica, welcome window | 1.9 (start picture) | 4.0 | **3.0** |
+| Mathematica, notebook | 1.9 (start picture) | 7.6 | **6.6** |
+
+Ruled out:
+
+- **NVIDIA:** `optimus-manager` tells every program to use the NVIDIA card. That costs up to 0.1 s in Kate and Dolphin and nothing measurable in the others.
+- **Processor, fonts, desktop services:** fast.
+
+Two shared brakes, found only later:
+
+- **The disk, at the first start after a boot.** The first test hid most of this, because a part of the system was still in memory. The log of 11 boots shows it, in seconds from the click to the first window:
+
+  | Program | Later starts, typical | First start, typical | First start, worst |
+  |---|---|---|---|
+  | Brave | 0.9 | 2.0 | 5.4 |
+  | calibre | 1.8 | 2.1 | 5.4 |
+  | Mathematica | 1.9 | 2.2 | 4.6 |
+  | Kate | 0.4 | 0.4 | 2.9 |
+
+  **Fix:** [`preload.sh`](preload.sh) reads the files of the big programs into memory at each login, about 7 GB in 6 s. No program keeps running. **Checked** with calibre: 95 % drawn after 2.5 s instead of 3.4 s, and 2.6 instead of 2.7 s in a second run. Not yet checked after a real boot.
+- **Heat.** One busy core reaches 90 °C within two seconds, so it runs at 4.2 to 4.7 GHz instead of 5.1. That costs about 10 to 15 %. Only better cooling helps: clean the fans and vents.
+
+Fixes:
+
+- **VS Code loaded an empty window twice.** This was a mistake in our own `window-colors` extension of the night before: it opened the window again to give it a shade. Now `code-window` and Ctrl+Shift+N choose the shade first.
+- **Mathematica starts without its picture** (`-nosplash` in `~/.local/share/applications/com.wolfram.Wolfram.15.0.desktop`). After an update to a new version, this file is for the old one: delete it or make it again.
+- **Zotero:** no single extension is slow, but eight together cost about 1.6 s. Removing unused ones helps.
+
+### Muffled speakers
+
+**Cause:** nothing is broken. Lenovo corrects these small speakers with Dolby software, which only exists for Windows. Without it, the range around 630 Hz is too strong and the clear range at 4 to 6 kHz too weak.
+**Fix:** [`speakers/install.sh`](speakers/install.sh) adds the output "Speakers (clear)". PipeWire applies the same filter there. It was recorded from the Dolby software on this laptop model by users of [linux-thinkpad-speaker-improvements](https://github.com/shuhaowu/linux-thinkpad-speaker-improvements). Headphones get no filter: the output changes by itself when they are plugged in.
+**Checked:** the curve was measured on a silent output. How it sounds can only be judged by ear, and real headphones have not been tried.
+**First version too quiet:** it had 3 dB less, so that loud music isn't distorted. Now the bass below 120 Hz, which these speakers can't play, is cut first. That leaves room for 5 dB more.
+**Other sound:** `speakers/install.sh music_balanced` (more bass), `music_warm`, or `voice`.
+**Way back:** choose "Built-in Audio" in the volume menu, or `speakers/install.sh remove`.
+
+### Smaller things
+
+- **micro** opens config files (plain text, INI, TOML, YAML, JSON, systemd). Markdown stays with Kate.
+- **kitty's icon** is the winking cat from the macOS dotfiles: [`kitty/kitty.app.png`](../kitty/kitty.app.png)
+
+---
+
+### The login screen comes late
+
+**Seen:** the system is ready 5.5 s after the start of the kernel, but the login screen only at 20.5 s. It is the same in the last 8 boots, with the kernels 6.18 and 7.3.
+**Likely cause:** the Intel driver looks for an adapter chip (LSPCON) at port D, the connector `DP-3`, and doesn't find it. Each attempt takes 2 s, and every search for screens repeats it: about 5 times up to the login screen, and 3 times after it.
+**Plan:** switch this connector off with `video=DP-3:d` in the boot entry, first for a single start. Before that, find out whether it belongs to the HDMI socket. **Not done yet.**
+
+---
+
+## What we learned about finding causes
+
+- **Take pictures.** VS Code's own numbers said that the icons were there after 1.4 s. In the pictures they came later.
+- **Test the real situation.** The first tests used an empty window, so they missed the slow Markdown preview.
+- **Use the real log.** It has weeks of real starts, and it showed the slow first start that the test had hidden.
+- **Look at good results too.** calibre "started" in 0.5 s without plugins, but it was only the setup assistant.
+- **Change one thing at a time**, and alternate "before" and "after".

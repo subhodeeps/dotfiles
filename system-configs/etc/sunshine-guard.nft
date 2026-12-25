@@ -1,0 +1,8 @@
+destroy table inet sunshine_guard
+table inet sunshine_guard {
+    chain input {
+        type filter hook input priority 0; policy accept;
+        iifname != { "lo", "tailscale0" } tcp dport 47984-48010 drop
+        iifname != { "lo", "tailscale0" } udp dport 47984-48010 drop
+    }
+}

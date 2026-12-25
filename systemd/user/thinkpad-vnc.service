@@ -1,0 +1,9 @@
+[Unit]
+Description=TigerVNC server for the current Wayland session
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/w0vncserver -localhost -rfbport=5900 -PasswordFile=%h/.config/tigervnc/passwd -SecurityTypes=VncAuth -RememberDisplayChoice=Always
+Restart=on-failure
+RestartSec=5

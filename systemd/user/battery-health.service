@@ -1,0 +1,6 @@
+[Unit]
+Description=Monthly check of the battery
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 "/home/subhodeep/dotfiles/performance_analysis/battery_health.py" monthly

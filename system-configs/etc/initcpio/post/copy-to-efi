@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Copies each new kernel and start image to the EFI partition, where systemd-boot reads them.
+# mkinitcpio runs this after every build: $1 = kernel, $2 = start image. Written by dotfiles/utils/fix-system.sh
+#
+# The files are first copied under another name and compared. Only then do they replace the old ones, so a full
+# partition or a bad copy never damages a kernel that works.
+efi=/efi
+target=$efi/EFI/Arch
+
+stop() { echo "copy-to-efi: $1 The EFI partition keeps the old files." >&2; exit 1; }
+
+[[ ${2:-} == /boot/* ]] || exit 0                   # a test image in another folder
+mountpoint -q "$efi" || stop "$efi is not mounted."
+mkdir -p "$target" || stop "$target can't be created."
+
+new=() need=0
+for file in "$1" "$2" /boot/intel-ucode.img; do
+    [[ -f $file ]] || continue
+    cmp -s -- "$file" "$target/${file##*/}" && continue
+    new+=("$file")
+    (( need += $(stat -Lc %s -- "$file") ))
+done
+(( ${#new[@]} )) || exit 0
+
+free=$(df --output=avail -B1 "$efi" | tail -n 1)
+(( free > need + 5000000 )) || stop "Not enough room: $((need / 1000000)) MB needed, $((free / 1000000)) MB free."
+
+for file in "${new[@]}"; do
+    copy=$target/${file##*/}.new
+    cp -- "$file" "$copy" && sync -- "$copy" && cmp -s -- "$file" "$copy" && continue
+    rm -f -- "$target"/*.new
+    stop "Copying ${file##*/} failed."
+done
+for file in "${new[@]}"; do
+    mv -f -- "$target/${file##*/}.new" "$target/${file##*/}" || stop "Replacing ${file##*/} failed."
+done
+sync -f "$target"
+echo "copy-to-efi: copied ${new[*]##*/}"

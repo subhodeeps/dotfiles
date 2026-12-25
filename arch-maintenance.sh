@@ -41,10 +41,11 @@ function clean_aur_cache() {
     echo -e "\n${YELLOW}=== Cleaning AUR Cache ===${NC}"
     if command -v yay &> /dev/null; then
         echo "Cleaning yay cache..."
-        yay -Sc --noconfirm
+        # --aur: without it, yay also runs "pacman -Sc", which deletes the older versions kept by paccache
+        yay -Sc --aur --noconfirm
     elif command -v paru &> /dev/null; then
         echo "Cleaning paru cache..."
-        paru -Sc --noconfirm
+        paru -Sc --aur --noconfirm
     else
         echo "No standard AUR helper (yay/paru) detected in PATH."
     fi
@@ -109,20 +110,60 @@ function clean_flatpak() {
         echo -e "${GREEN}Flatpak is not installed. Skipping.${NC}\n"
     fi
 }
+
+# Anyone can upload to the AUR, so show every file first and build only after a clear yes.
+function install_from_aur() {
+    local pkg="$1" dir file confirm
+
+    if pacman -Si "$pkg" &> /dev/null; then
+        echo "$pkg is in the official repositories now. Installing it from there."
+        sudo pacman -S "$pkg"
+        return
+    fi
+
+    dir=$(mktemp -d) || return 1
+    # The AUR answers with an empty repository when a package doesn't exist
+    if ! git clone --quiet "https://aur.archlinux.org/$pkg.git" "$dir" 2> /dev/null || [ ! -f "$dir/PKGBUILD" ]; then
+        echo -e "${RED}Could not download $pkg from the AUR.${NC}"
+        rm -rf "$dir"
+        return 1
+    fi
+
+    echo -e "${RED}$pkg comes from the AUR, where anyone can upload. Read every file before you build it.${NC}"
+    echo "Stop if you see:"
+    echo "  - a download from a site that isn't the project's own"
+    echo "  - npm, pip, curl or wget commands, eval or base64 that the program doesn't need"
+    echo "  - an .install file that does more than print a message or refresh a cache"
+    echo "Maintainer and comments: https://aur.archlinux.org/packages/$pkg"
+    echo -ne "${YELLOW}Press Enter to read the files (q closes them): ${NC}"
+    read
+
+    {
+        git -C "$dir" ls-files -z | while IFS= read -r -d '' file; do
+            printf '\n======== %s ========\n\n' "$file"
+            cat "$dir/$file"
+        done
+        printf '\n======== The last 3 changes ========\n\n'
+        git -C "$dir" --no-pager log -p -3
+    } | LESS= less      # without your usual -R, so that color codes can't hide a line
+
+    echo -ne "${YELLOW}Did you read all of it, and is it harmless? Build and install $pkg? (y/N): ${NC}"
+    read confirm
+    if [[ "$confirm" =~ ^[Yy]$ ]]; then
+        (cd "$dir" && makepkg -si)
+    else
+        echo "Nothing was built or installed."
+    fi
+    rm -rf "$dir"
+}
+
 function find_and_remove() {
     echo -e "\n${YELLOW}=== Find and Remove (rmlint) ===${NC}"
     if ! command -v rmlint &> /dev/null; then
         echo -ne "${YELLOW}rmlint is not installed (it is an AUR package). Install it now? (y/N): ${NC}"
         read confirm
         if [[ "$confirm" =~ ^[Yy]$ ]]; then
-            if command -v yay &> /dev/null; then
-                yay -S --noconfirm rmlint
-            elif command -v paru &> /dev/null; then
-                paru -S --noconfirm rmlint
-            else
-                echo -e "${RED}No AUR helper (yay/paru) found. Please install rmlint manually from the AUR.${NC}"
-                return
-            fi
+            install_from_aur rmlint
         else
             echo "Skipping rmlint execution."
             return
@@ -130,7 +171,7 @@ function find_and_remove() {
         
         # Verify installation succeeded before proceeding
         if ! command -v rmlint &> /dev/null; then
-            echo -e "${RED}Installation failed. Aborting rmlint scan.${NC}"
+            echo "rmlint isn't installed, so there is no scan."
             return
         fi
     fi
@@ -170,7 +211,7 @@ while true; do
     echo -e "${RED}0) Exit${NC}"
     
     echo -ne "\n${GREEN}Enter choice [0-9]: ${NC}"
-    read choice
+    read choice || exit 0       # the input has ended
 
     case $choice in
         1) clean_pkg_cache ;;
@@ -191,6 +232,8 @@ while true; do
             clean_flatpak
             ;;
         0) 
+            # Did an update undo one of our own fixes?
+            bash "$(dirname "$(realpath "$0")")/claude_fixes/reapply.sh" | grep -v '^ok ' || true
             echo -e "${GREEN}Exiting.${NC}"
             exit 0 
             ;;

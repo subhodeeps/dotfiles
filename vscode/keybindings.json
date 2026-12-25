@@ -1,4 +1,4 @@
-// Place your key bindings in this file to override the defaults
+// The terminal keys work as in kitty: Ctrl+C only copies, Ctrl+V pastes, Ctrl+Shift+C stops the running program.
 [
     {
         "key": "ctrl+c",
@@ -6,16 +6,20 @@
         "when": "terminalFocus && terminalTextSelected"
     },
     {
+        "key": "ctrl+c",
+        "command": "noop",
+        "when": "terminalFocus && !terminalTextSelected"
+    },
+    {
         "key": "ctrl+v",
         "command": "workbench.action.terminal.paste",
         "when": "terminalFocus"
     },
+    // In the Julia REPL, the Julia extension has its own stop command on the same key.
     {
         "key": "ctrl+shift+c",
         "command": "workbench.action.terminal.sendSequence",
-        "args": {
-            "text": "\u0003"
-        },
-        "when": "terminalFocus"
+        "args": { "text": "\u0003" },
+        "when": "terminalFocus && !(julia.isActiveREPL && julia.isEvaluating)"
     }
 ]
