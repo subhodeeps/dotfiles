@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# The command "code", with one addition: the window that you close stays loaded (see keep-window.cjs)
+keep=$HOME/.local/share/code-ready/keep-window.cjs
+[ ! -r "$keep" ] || export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--require=$keep"
+exec /usr/bin/code "$@"

@@ -111,7 +111,7 @@ It is also the likely cause of [the crash of 12 January 2026](../installation_gu
 
 * **What keeps the card awake:** a running CUDA program, `nvtop`, or a monitor connected to it. The card's sound, USB and USB-C parts already sleep by themselves.
 * **The NVIDIA card has ports of its own:** one HDMI and three DisplayPort connectors. They only work while `nvidia_drm` is loaded. Most likely the HDMI socket is one of them. No monitor has been tried yet.
-* **The Intel connector `DP-3` is switched off** with `video=DP-3:d` in the boot entry. The driver looked for a missing chip there, 2 seconds each time, which delayed the login screen by several seconds ([history](../claude_fixes/HISTORY.md)). If a monitor isn't found, take this option out first.
+* **The Intel connectors `DP-3` and `DP-2` are switched off** with `video=DP-3:d video=DP-2:d` in the boot entry. The driver waited 1 to 2 seconds at each of them, again and again, which delayed the login screen ([history](../claude_fixes/HISTORY.md)). The sockets of the laptop belong to the NVIDIA card. If a monitor isn't found, take these options out first.
 * **Sunshine** is set to the Intel card by its position (`/dev/dri/by-path/pci-0000:00:02.0-render`). The short names like `renderD128` can change places when the second driver loads.
 * **One tool only.** No Bumblebee, no `xf86-video-intel`, no files in `/etc/X11/xorg.conf.d/`. `nvidia-prime` is enough.
 

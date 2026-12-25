@@ -1,26 +1,44 @@
-# The last VS Code window, already loaded
+# VS Code opens at once
 
-VS Code needs 1.4 to 5 seconds until a window has its content, depending on the tab on top. No setting shortened that. So this loads the last window in the background after the login, out of sight. A click on the icon only shows it: content after 0.3 to 0.5 s, measured in the test desktop during a calculation at full load.
+A normal start takes 1.4 to 5 seconds until the content is there, and no setting shortened that. So VS Code isn't started again:
 
-**Install it, also after a change:** `./install.sh`
+1. **The window that you close stays loaded.** It only leaves the screen. A click on the icon brings it back as you left it, completely drawn after 0.3 s.
+2. **After the login, VS Code is loaded in the background.** So the first click of the day is fast too, with its content after 0.3 to 0.5 s.
+
+## What is different now
+
+* **Only the last closed window is kept.** When you close another one, the older one is really closed.
+* **Programs in its terminal go on running**, for example a calculation. Stop them before you close the window.
+* **The icon brings back the closed window first.** For a new one, click again, or right-click the icon and choose "New Empty Window".
+* **Unsaved text:** if another window is open, VS Code asks as always. If it was the last one, the text stays in it.
+* **Memory:** 1 to 1.6 GB while no window is on the screen.
+* **`code --wait`,** for example as the editor of git: close the tab, not the window. Otherwise git goes on waiting.
+
+## Commands
 
 | Command | What it does |
 |---|---|
-| `code-ready status` | says whether a hidden window is ready |
-| `code-ready off` | ends the hidden VS Code, until the next login. Before a long simulation, for example |
+| `code-ready status` | says what is loaded |
+| `code-ready off` | ends VS Code if none of its windows is on the screen, until the next login. Before a long simulation, for example |
 | `code-ready on` | loads it again |
+| `./install.sh` | installs all of this, also after a change |
 | `./install.sh remove` | takes everything away |
 
 ## How it works
 
-* The service `code-ready` waits until VS Code isn't running. Then it starts VS Code normally, which brings back the last windows. A small KWin script minimises them the moment they appear and keeps them out of the taskbar. Your other windows keep their place and the keyboard.
-* The application menu starts `code-window`. If a hidden window is ready, it shows that one, on the current desktop. If VS Code is open, it opens a new window as before.
+| File | Its part |
+|---|---|
+| [`keep-window.cjs`](keep-window.cjs) | runs inside VS Code. It catches the closing and hides the window. It uses only public functions of Electron. If it fails, the window closes normally |
+| [`code`](code) | the command `code` in `~/.local/bin`. It starts VS Code with that file |
+| [`code-ready`](code-ready) | the service, and the click on the icon. It loads VS Code hidden when it isn't running |
+| [`code-window`](../window-colors/code-window) | what the application menu starts. It asks `code-ready` first |
+
 * `code FOLDER` in a terminal shows the hidden window too, if it has that folder.
-* After an update of VS Code, the hidden one is loaded again with the new version.
-* With less than 12 GB of free memory, it does nothing.
+* At the login, a small KWin script hides the windows the moment they appear. Your other windows keep their place and the keyboard.
+* After an update of VS Code, the new version is loaded as soon as none of its windows is on the screen.
+* When you log out, all windows are really closed.
+* With less than 12 GB of free memory, nothing is loaded in the background.
 
-**What it costs:** 1 to 1.6 GB of memory, and some seconds of processor time each time you close VS Code.
+## Tested
 
-**Only the first click after closing is fast.** While VS Code is open, every new window loads as before.
-
-Tested on 25 December 2026 in the test desktop: loading, click, click while it is still loading, closing, a folder from a terminal, and stopping the service. Not yet confirmed after a real login.
+On 25 December 2026, in the test desktop: closing with Alt+F4 and with the X, the icon, `code FOLDER`, two windows closed one after the other, unsaved text, and ending VS Code with a hidden window. **Not yet confirmed:** a real login and logout.

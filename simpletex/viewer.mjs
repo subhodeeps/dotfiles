@@ -10,16 +10,21 @@ const box = document.getElementById("pages");
 const note = document.getElementById("note");
 const scroller = document.scrollingElement;
 const old = vscode.getState() ?? {};
-let zoom = old.zoom ?? 0; // 0: as wide as the window
+let zoom = old.zoom ?? 0; // 0: automatic, -1: as wide as the window, otherwise the size itself
 let pdf, pages = [], scale = 1, generation = 0, noteTimer;
 
-const width = () => document.documentElement.clientWidth - 16;
-const factor = () => (zoom || width() / Math.max(...pages.map((p) => p.size.width))) ;
-function say(text) {
+/** A single page, such as a plot, is shown whole. A paper is as wide as the window. Neither gets larger than 125 % by itself. */
+function factor() {
+  if (zoom > 0) return zoom;
+  const { clientWidth, clientHeight } = document.documentElement;
+  const wide = (clientWidth - 16) / Math.max(...pages.map((p) => p.size.width));
+  return zoom ? wide : Math.min(wide, (1.25 * 96) / 72, pages.length > 1 ? Infinity : (clientHeight - 16) / pages[0].size.height);
+}
+function say(text, time = 900) {
   note.textContent = text;
   note.style.opacity = 1;
   clearTimeout(noteTimer);
-  noteTimer = setTimeout(() => (note.style.opacity = 0), 900);
+  noteTimer = setTimeout(() => (note.style.opacity = 0), time);
 }
 /** The place in the document that is at the top of the window: page and fraction of it. */
 function position() {
@@ -53,7 +58,10 @@ async function draw(p) {
   canvas.width = Math.floor(view.width);
   canvas.height = Math.floor(view.height);
   p.task = p.page.render({ canvas, viewport: view });
-  try { await p.task.promise; } catch { return; } // stopped by a newer one
+  try { await p.task.promise; } catch (error) {
+    if (error.name !== "RenderingCancelledException") say(`Page ${p.page.pageNumber} can't be drawn: ${error.message}`, 9000);
+    return;
+  }
   p.canvas?.remove();
   p.canvas = canvas;
   p.box.prepend(canvas);
@@ -74,7 +82,8 @@ async function text(p) {
   await new pdfjs.TextLayer({ textContentSource: p.page.streamTextContent(), container: layer, viewport: p.size }).render();
   for (const link of await p.page.getAnnotations()) {
     if (link.subtype !== "Link" || !(link.url || link.dest)) continue;
-    const [a, b, c, d] = p.size.convertToViewportRectangle(link.rect);
+    const [a, b] = p.size.convertToViewportPoint(link.rect[0], link.rect[1]);
+    const [c, d] = p.size.convertToViewportPoint(link.rect[2], link.rect[3]);
     const place = document.createElement("a");
     place.className = "link";
     const part = (value, all) => `${(100 * value) / all}%`;
@@ -99,10 +108,11 @@ async function load(file) {
   try {
     next = await pdfjs.getDocument({
       url: file, isEvalSupported: false, enableXfa: false,
-      cMapUrl: settings.data + "cmaps/", standardFontDataUrl: settings.data + "standard_fonts/", wasmUrl: settings.data + "wasm/", iccUrl: settings.data + "iccs/",
+      cMapUrl: settings.data + "cmaps/", standardFontDataUrl: settings.data + "standard_fonts/", wasmUrl: settings.data + "wasm/",
+      useWorkerFetch: false, // The page loads these files, because VS Code lets the worker load nothing. Otherwise PDFs with CMYK colours, so most journals, stay white
     }).promise;
   } catch (error) {
-    return say(`This PDF can't be read: ${error.message}`);
+    return say(`This PDF can't be read: ${error.message}`, 9000);
   }
   const all = await Promise.all(Array.from({ length: next.numPages }, (_, i) => next.getPage(i + 1)));
   if (mine !== generation) return next.loadingTask.destroy();
@@ -128,7 +138,7 @@ async function load(file) {
   else say("Reloaded");
   for (const p of pages) { // the visible pages first, then the rest, for the search
     if (mine !== generation) return;
-    await text(p);
+    await text(p).catch((error) => console.warn(`Text of page ${p.page.pageNumber}:`, error));
   }
 }
 
@@ -147,10 +157,10 @@ function mark({ page, x, y, width: w, height: h }) {
 function setZoom(value, y = innerHeight / 2) {
   const before = scale;
   const point = scroller.scrollTop + y;
-  zoom = value && Math.min(Math.max(value, 0.2), 8);
+  zoom = value > 0 ? Math.min(Math.max(value, 0.2), 8) : value;
   layout();
   scroller.scrollTop = (point * scale) / before - y;
-  say(zoom ? `${Math.round((100 * zoom * 72) / 96)} %` : "Page width");
+  say(zoom > 0 ? `${Math.round((100 * zoom * 72) / 96)} %` : zoom ? "As wide as the window" : "Automatic size");
   remember();
 }
 
@@ -175,12 +185,12 @@ addEventListener("keydown", (event) => {
   if (event.ctrlKey && ["+", "=", "-", "0"].includes(event.key)) {
     event.preventDefault();
     event.stopPropagation();
-    setZoom(event.key === "0" ? 0 : scale * (event.key === "-" ? 1 / 1.15 : 1.15));
+    setZoom(event.key === "0" ? (zoom ? 0 : -1) : scale * (event.key === "-" ? 1 / 1.15 : 1.15));
   }
 }, true);
 addEventListener("keyup", (event) => document.body.classList.toggle("jump", event.ctrlKey));
 let sizing;
-addEventListener("resize", () => { clearTimeout(sizing); const at = position(); sizing = setTimeout(() => !zoom && layout(at), 80); });
+addEventListener("resize", () => { clearTimeout(sizing); const at = position(); sizing = setTimeout(() => zoom <= 0 && layout(at), 80); });
 let scrolling;
 addEventListener("scroll", () => { clearTimeout(scrolling); scrolling = setTimeout(remember, 200); });
 

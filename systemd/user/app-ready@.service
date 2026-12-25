@@ -1,0 +1,13 @@
+[Unit]
+Description=Keep %i loaded in the background
+PartOf=graphical-session.target
+After=graphical-session.target preload.service code-ready.service
+
+[Service]
+ExecStart=%h/.local/bin/app-ready run %i
+KillMode=process
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=graphical-session.target

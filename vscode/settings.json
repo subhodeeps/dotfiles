@@ -9,8 +9,8 @@
   "window.confirmSaveUntitledWorkspace": false,
   "workbench.startupEditor": "none",
 
-  // Fonts: the same JetBrains Mono as in kitty
-  "editor.fontFamily": "'JetBrainsMonoNL Nerd Font', 'JetBrains Mono', monospace",
+  // Fonts: Meslo for the text, and the same JetBrains Mono as in kitty for the terminal
+  "editor.fontFamily": "'MesloLGS Nerd Font', 'JetBrainsMonoNL Nerd Font', monospace",
   "editor.fontSize": 15,
   "editor.lineHeight": 1.6,
   "terminal.integrated.fontFamily": "'JetBrainsMonoNL Nerd Font Mono', monospace",

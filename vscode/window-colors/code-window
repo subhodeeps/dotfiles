@@ -7,7 +7,7 @@ data=${data:-$HOME/.config/Code - OSS}
 used=$data/User/globalStorage/dotfiles.window-colors
 shades=${XDG_DATA_HOME:-$HOME/.local/share}/window-colors
 
-# The window is already loaded and only hidden (see ../ready-window): show it
+# The window that you closed last is still loaded and only hidden (see ../ready-window): show it
 ready=$HOME/.local/bin/code-ready # the menu doesn't have this folder in its PATH
 if [[ -z $* || $1 != -* ]] && [ -x "$ready" ] && "$ready" show; then
     [ $# -gt 0 ] || exit 0
@@ -79,4 +79,6 @@ if [[ $new && ( -z $* || $* == --new-window ) ]] && [ -f "$shades/0.json" ]; the
     cp "$shades/$((n % 36)).json" "$window/workspace.json"
     set -- --new-window "$window/workspace.json"
 fi
-exec /usr/bin/code "$@"
+code=$HOME/.local/bin/code # keeps closed windows loaded
+[ -x "$code" ] || code=/usr/bin/code
+exec "$code" "$@"

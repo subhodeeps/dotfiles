@@ -7,9 +7,10 @@
   "license": "MIT",
   "engines": { "vscode": "^1.100.0" },
   "main": "./extension.js",
-  "activationEvents": [],
+  "activationEvents": ["onLanguage:pdf"],
   "capabilities": { "untrustedWorkspaces": { "supported": true } },
   "contributes": {
+    "languages": [{ "id": "pdf", "aliases": ["PDF"], "extensions": [".pdf"] }],
     "customEditors": [
       { "viewType": "simpletex.pdf", "displayName": "PDF", "selector": [{ "filenamePattern": "*.pdf" }], "priority": "default" }
     ],

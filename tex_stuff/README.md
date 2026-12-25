@@ -48,7 +48,7 @@ Build in the terminal as above. VS Code only shows the PDF and jumps.
 | Ctrl+click in the PDF | jump back to the line in the text |
 | Ctrl+F in the PDF | search |
 | Ctrl and mouse wheel, Ctrl+plus, Ctrl+minus | zoom |
-| Ctrl+0 | as wide as the window |
+| Ctrl+0 | automatic size, and again: as wide as the window |
 
 This is our own small extension, [`simpletex/`](../simpletex/). It replaces LaTeX Workshop, builds nothing and only starts with a PDF or one of the keys. After a build in the terminal, the PDF reloads by itself and stays at the same place. [pdf.js](https://github.com/mozilla/pdf.js), the PDF engine of Firefox, draws the pages. The program `synctex` of TeX Live finds the places.
 

@@ -7,17 +7,28 @@
 #     code-ready show      what the application menu does (through code-window)
 #     code-ready run       the service itself
 #
-# After you close VS Code, it is loaded again in the background.
+# The window that you close stays loaded too, through keep-window.cjs. If VS Code ends, it is loaded again.
 set -u
 data=${VSCODE_PORTABLE:+$VSCODE_PORTABLE/user-data}
 data=${data:-$HOME/.config/Code - OSS}
 state=${XDG_RUNTIME_DIR:-/run/user/$UID}/code-ready
 unit=code-ready.service
+code=$HOME/.local/bin/code # with keep-window.cjs
+[ -x "$code" ] || code=/usr/bin/code
 
 main_pid() {
     local pid
     pid=$(cat "$data/code.lock" 2> /dev/null) && grep -qs code.mjs "/proc/$pid/cmdline" && echo "$pid"
 }
+kept=0 seen=0
+keeper() { # Does it run with keep-window.cjs? Then: is a closed window kept, and how many windows can you see?
+    local pid
+    read -r pid kept seen 2> /dev/null < "$state/keeper" && [ "$pid" = "$(main_pid)" ]
+}
+unseen() { [ -e "$state/hidden" ] || { keeper && [ "$seen" = 0 ]; }; }
+build() { stat -c %i /usr/lib/code/code.mjs; } # an update puts a new file there. Its date is no help: that is the day it was built
+starting() { [ -n "$(find "$state/opening" -mmin -0.5 2> /dev/null)" ]; } # you have clicked, and its process isn't there yet
+updating() { [ -e /var/lib/pacman/db.lck ]; }
 call() { busctl --user call org.kde.KWin "$@" 2> /dev/null; }
 kwin() { # kwin NAME: runs the JavaScript from stdin in KWin
     local id
@@ -63,7 +74,11 @@ for (const w of hidden) {
 JS
 }
 show() {
-    [ -e "$state/hidden" ] || return 1
+    if keeper && [ "$kept" = 1 ]; then
+        kill -USR2 "$(main_pid)"
+        return 0
+    fi
+    [ -e "$state/hidden" ] || { touch "$state/opening" 2> /dev/null; return 1; }
     rm -f "$state/hidden"
     reveal code-ready-show
     # Was it still loading? Then stop hiding, and look again. KWin runs a script a moment later, so not at once
@@ -73,30 +88,32 @@ show() {
 leaving() { [ "$(busctl --user call org.kde.ksmserver /KSMServer org.kde.KSMServerInterface isShuttingDown 2> /dev/null)" = "b true" ]; }
 end_hidden() { # when the service stops: a VS Code that nobody sees must not stay
     unload code-ready-hide
-    if [ -e "$state/hidden" ] && pid=$(main_pid); then kill "$pid"; fi
-    rm -rf "$state"
+    if unseen && pid=$(main_pid); then kill "$pid"; fi
+    rm -f "$state"/{hidden,opening} "$state"/*.js
     exit 0
 }
 run() {
-    local pid
+    local pid last= loaded=
     mkdir -p "$state"
     rm -f "$state/hidden"
     trap end_hidden TERM INT
     while :; do
         while pid=$(main_pid); do # wait for the end of the running one
+            rm -f "$state/opening"
+            [ "$pid" = "$last" ] || { last=$pid; loaded=$(build); }
             timeout 60 tail --pid="$pid" -f /dev/null & wait $!
             # An update has replaced its files while it was hidden: load the new version
-            if [ -e "$state/hidden" ] && [ /usr/lib/code/product.json -nt "$state/hidden" ]; then kill "$pid"; fi
+            if [ "$(build)" != "$loaded" ] && ! updating && unseen; then kill "$pid"; fi
         done
         rm -f "$state/hidden"
         sleep 2
         leaving && end_hidden
-        main_pid > /dev/null && continue # you have started it yourself in the meantime
-        [ "$(awk '/MemAvailable/ {print int($2 / 1048576)}' /proc/meminfo)" -ge 12 ] || { sleep 60; continue; }
+        main_pid > /dev/null || starting && continue # you have started it yourself in the meantime
+        [ "$(awk '/MemAvailable/ {print int($2 / 1048576)}' /proc/meminfo)" -ge 12 ] && ! updating || { sleep 60; continue; }
         python3 -I ~/dotfiles/simpletex/old-tabs.py 2> /dev/null # PDF tabs from the time of LaTeX Workshop
-        hide_new_windows
         touch "$state/hidden"
-        /usr/bin/code > /dev/null 2>&1
+        hide_new_windows
+        "$code" > /dev/null 2>&1
         for _ in {1..60}; do main_pid > /dev/null && break; sleep 0.25; done
         main_pid > /dev/null || { rm -f "$state/hidden"; sleep 60; } # it didn't start: don't try again and again
     done
@@ -108,7 +125,8 @@ case ${1:-status} in
     off) systemctl --user stop "$unit" && echo "Off until the next login. For good: systemctl --user disable $unit" ;;
     status)
         systemctl --user is-active --quiet "$unit" && echo "The service is on." || echo "The service is off."
-        if [ -e "$state/hidden" ]; then echo "VS Code is loaded and hidden."; elif main_pid > /dev/null; then echo "VS Code is open."; else echo "VS Code isn't running."; fi
+        if [ -e "$state/hidden" ]; then echo "VS Code is loaded and hidden."; elif keeper && [ "$kept" = 1 ]; then echo "The window that you closed last is still loaded. Windows on the screen: $seen."
+        elif main_pid > /dev/null; then echo "VS Code is open."; else echo "VS Code isn't running."; fi
         ;;
     *) sed -n '2,10s/^# \{0,1\}//p' "$0"; exit 1 ;;
 esac

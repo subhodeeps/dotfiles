@@ -2,7 +2,7 @@
 
 What Claude Code and I repaired on this laptop: the problem, the cause, the fix, how it was checked, and the way back. New entries go to the end.
 
-System: ThinkPad P15 Gen 1, Arch Linux, KDE Plasma 6.8 on Wayland with Krohnkite. **As of 25 December 2026, 10:25.**
+System: ThinkPad P15 Gen 1, Arch Linux, KDE Plasma 6.8 on Wayland with Krohnkite. **As of 25 December 2026, 12:18.**
 
 | Tool in this folder | What it does |
 |---|---|
@@ -24,6 +24,7 @@ Run `claude_fixes/reapply.sh` after such an update, or on a new system after cop
 | VS Code: theme, shades, `code-window` | a new installation, or an update that changes the menu entry |
 | kitty's icon | the same |
 | Tiling, virtual desktops, window rules | a new installation. An update of Krohnkite can rename its settings |
+| VS Code keeps closed windows | a new installation. If an update breaks it, windows close normally |
 | Preloading, speakers, caffeine, battery report, micro as default | a new installation |
 | Boot menu order, faster login screen, 5 seconds for the fingerprint service | a new installation: `sudo claude_fixes/reapply.sh system` |
 
@@ -33,8 +34,9 @@ Updates of Arch packages don't touch files in the home folder, in `/etc/systemd/
 
 - [x] Restarted at 09:05 with the kernel 7.3.10. The window settings are active, and Zotero's message floats.
 - [ ] Mathematica's window and the screenshot tool: confirmed in the test desktop only.
+- [ ] VS Code, Brave and Zotero in the background: a real login and logout.
 - [ ] The first start after a boot still feels slow, although the files are in memory. Which program, and why, is open.
-- [ ] The login screen comes late, see below.
+- [ ] The login screen: `DP-2` is switched off from the next restart on. Then measure again, see below.
 - [x] optimus-manager is switched off. Open: uninstall it after a good week: [`hybrid_graphics/README.md`](../hybrid_graphics/README.md)
 - [ ] The NVIDIA card may sleep from the next restart on. Then check that it does, that the fans run less, and that programs don't start slower.
 - [ ] The fans run more often, see below.
@@ -223,7 +225,17 @@ Fixes:
 | with `video=DP-3:d` | 1 | **16.3 s** |
 
 **Not checked:** a monitor at the HDMI socket. It should belong to the NVIDIA card, which has an HDMI port of its own (`HDMI-A-3`).
-**Way back:** `sudo cp /root/arch.conf.before /efi/loader/entries/arch.conf`. The LTS entry doesn't have this option.
+
+**The second connector, `DP-2`.** 16.3 s was still slow. The log of the X server shows that the driver also waits at `DP-2`, about 1 s each time. This happens about five times during a start: once in the kernel, twice when the X server starts, and about twice for the login window. No socket is behind it either. The NVIDIA card has one HDMI and three DisplayPort outputs (`HDMI-A-3`, `DP-4` to `DP-6`), which fits the HDMI and USB-C sockets of the laptop.
+**Fix:** `sudo claude_fixes/reapply.sh system` adds `video=DP-2:d`. Done at 12:17, it counts from the next restart. **Expected:** 4 to 5 s less. **Not checked yet.** This shows the seconds from the start of the kernel to the login window (16.9 before):
+
+```bash
+journalctl -b -o short-monotonic -t sddm-greeter-qt6 | grep 'Adding view'
+```
+
+**Ollama starts at the same moment.** From second 4.5 to 12.3, it looks for graphics cards. That takes 3.3 s of processor time and about 0.8 GB from the disk, at every start. The log has no request to it since 22 October. `sudo systemctl disable ollama` ends only the automatic start. When it is needed: `sudo systemctl start ollama`. How much this helps the login screen isn't measured.
+**If that isn't enough:** the login screen also waits 2.6 s for the Intel driver. It could be loaded earlier, from the initramfs (`MODULES=(i915 ...)`).
+**Way back, for both connectors:** `sudo sed -i 's/ video=DP-[23]:d//g' /efi/loader/entries/arch.conf`. The LTS entry doesn't have these options.
 
 ### optimus-manager switched off
 
@@ -261,7 +273,7 @@ Measured with a copy of the real settings, drawn on the Intel card. Seconds from
 
 Tried one at a time, without a gain worth having: a direct start without the `code` script (0.05 s), hiding the NVIDIA card, leaving out Mermaid, Catppuccin, GitLens, githd and Foam. VS Code's cache of translated code works: without it, loading its code takes 0.69 s instead of 0.34 s.
 
-**So no setting is left that makes a single window start faster.** The rest is VS Code's own code. Others report the same since summer 2026: [issue 334020](https://github.com/microsoft/vscode/issues/334020). What remains: fewer windows at once, or not closing it.
+**So no setting is left that makes a single window start faster.** The rest is VS Code's own code. Others report the same since summer 2026: [issue 334020](https://github.com/microsoft/vscode/issues/334020). What remains: fewer windows at once, or not closing it. The second is what happens now, see "VS Code: content at once".
 
 **Correction:** the times measured between 09:20 and 09:30 (1.2 s for the first picture, and "slower without NVIDIA") were wrong. After the switch from optimus-manager, the test desktop drew on the NVIDIA card, but the real desktop draws on Intel. `test-desktop.sh` now chooses the Intel card itself.
 
@@ -297,9 +309,12 @@ The last two wait for the extensions and git. `code-window` now shows the normal
 ### VS Code: content at once
 
 1. **The slowest extensions.** Timed one by one in a real project, while the processor was busy: LaTeX Workshop 1.0 s, Julia 0.4 s, GitLens 0.4 s, all others under 0.15 s. [`extensions-off.py`](../vscode/extensions-off.py) switches GitLens off. Julia is needed. LaTeX Workshop is uninstalled, see below.
-2. **The last window is loaded before the click.** [`ready-window/`](../vscode/ready-window/) starts VS Code at login, hidden, and again after you close it. The click only shows the window. **Checked** in the test desktop with a calculation at full load: first picture after 0.1 s, content after 0.3 to 0.5 s. Other windows keep their size and the keyboard. `code FOLDER` in a terminal shows it too.
+2. **VS Code is loaded before the first click.** [`ready-window/`](../vscode/ready-window/) starts it at login, hidden. The click only shows the window. **Checked** in the test desktop with a calculation at full load: first picture after 0.1 s, content after 0.3 to 0.5 s. Other windows keep their size and the keyboard. `code FOLDER` in a terminal shows it too.
+3. **The window that you close stays loaded.** The second step alone didn't help: the log showed that the click came 1 to 5 seconds after closing, or that only one of several windows was closed. Loading again needed about 10 seconds. So now the window only leaves the screen, and the click brings it back. **Checked** in the test desktop: first picture after 0.1 s, all of it after 0.3 s. Also with unsaved text, several windows, `code FOLDER`, and when VS Code ends.
 
-**Not checked:** a real login and a click on the real desktop. **Costs:** 1 to 1.6 GB of memory, and some seconds of processor time after each closing. **Off for a long simulation:** `code-ready off`. **Way back:** `vscode/ready-window/install.sh remove` and `extensions-off.py undo`.
+**An error in the second step:** it should have noticed an update of VS Code by the date of its files. But pacman keeps the date of the build, so it would never have noticed one. Now it looks for a new file.
+
+**Not checked:** a real login and logout. **Costs:** 1 to 1.6 GB of memory. Programs in the terminal of a closed window go on running. **Off for a long simulation:** `code-ready off`. **Way back:** `vscode/ready-window/install.sh remove` and `extensions-off.py undo`.
 
 ### LaTeX: build in the terminal, jump in VS Code
 
@@ -308,8 +323,37 @@ The explanation is in [`tex_stuff/`](../tex_stuff/README.md).
 **Wanted:** the text on one side, the built PDF beside it, and jumps between both (SyncTeX). The build runs in the terminal.
 **Found:** LaTeX Workshop also built the paper by itself on every save. And `latexmk` made no SyncTeX data, so jumping could not work.
 **Fix:** `~/.latexmkrc` adds `-synctex=1`. LaTeX Workshop is uninstalled. Our own extension [`simpletex/`](../simpletex/) takes its place, with about 380 lines: it shows the PDF beside the text, reloads it after a build, and jumps in both directions.
-**Checked** in the test desktop: PDF beside the text after 0.5 s, line 20 to page 10, Ctrl+click on page 5 back to line 10, new text 0.4 s after a build at the same place, a real paper with 25 pages. **Not checked:** papers with several files and very long PDFs.
+**Checked** in the test desktop: PDF beside the text after 0.5 s, line 20 to page 10, Ctrl+click on page 5 back to line 10, new text 0.4 s after a build at the same place, a real paper with 25 pages. **Not checked:** papers with several files.
 **Papers built before** need one new build: `latexmk -pdf -g main.tex`. **Way back:** `code --uninstall-extension dotfiles.simpletex`, then install LaTeX Workshop again.
+
+### PDFs in VS Code: white pages
+
+**Seen:** journal articles stayed white in the new viewer. Papers from LaTeX and plots were fine, and only those had been tested.
+**Cause:** the articles use printing colours (CMYK). pdf.js loads a colour table for these from inside its worker, and VS Code lets nothing be loaded there.
+**Fix:** the page loads these files instead of the worker.
+
+Three more errors came up with that:
+
+- **Search and links:** a function that pdf.js no longer has stopped the viewer at the first page with a link. After that page, search found nothing, and no link worked.
+- **Tall plots** were cut off. A single page is now shown whole.
+- **Raw text instead of pages,** if a PDF was opened while VS Code was still starting. The viewer now turns such tabs into pages, about 3 s later.
+
+**Checked:** 73 PDFs of a real project and a book with 316 pages. The first and the last page of each match the picture of another program.
+
+### Brave and Zotero: already loaded
+
+[`ready_apps/`](../ready_apps/) loads both at login, hidden, and again after you close them. **Checked** in the test desktop with separate profiles, during a calculation: Zotero shows its papers 0.3 s after the click instead of 5 s, Brave its page after 0.3 s instead of 1.1 s. On the real desktop, both are loaded and hidden. **Before a long simulation:** `app-ready off`. **Way back:** `ready_apps/install.sh remove`.
+
+### Old files deleted
+
+| What | Size |
+|---|---|
+| `~/.vscode`: 30 extensions of the former VS Code from Microsoft. Their names are in `~/.config/Code/User/old-extensions.txt` | 0.9 GB |
+| `~/.config/Code`: its caches, and an old index of the Julia extension | 2.2 GB |
+| Flatpak: two packages for NVIDIA drivers that are no longer installed (615.78.08 and 620.73.04) | 2 GB |
+
+**Kept** in `~/.config/Code` (66 MB): the settings, old versions of 76 files, and the chats.
+**The space isn't free yet,** because Timeshift's snapshots still hold these files. It keeps 3 weekly snapshots, and 3 from before updates. So this should end by itself after about three weeks.
 
 ### Workflow
 
@@ -322,5 +366,9 @@ The explanation is in [`tex_stuff/`](../tex_stuff/README.md).
 - **Take pictures.** VS Code's own numbers said that the icons were there after 1.4 s. In the pictures they came later.
 - **Test the real situation.** The first tests used an empty window, so they missed the slow Markdown preview.
 - **Use the real log.** It has weeks of real starts, and it showed the slow first start that the test had hidden.
+- **Test with real files.** The PDF viewer was only tested with LaTeX papers, and most journal articles stayed white.
+- **Look at how it is really used.** The preloaded VS Code worked in every test, but each test waited 10 seconds before the click.
+- **End your own tests.** A test process that was left over started copies of Zotero for about 15 minutes, and made everything slower.
+- **No `sudo` without a terminal.** Each run of `backup.sh` in the background counted as a failed login. With two typing errors, that locked the account for 10 minutes, and `sudo` refused the right password. The script now asks only in a terminal. `faillock --user "$USER" --reset` ends such a lock.
 - **Look at good results too.** calibre "started" in 0.5 s without plugins, but it was only the setup assistant.
 - **Change one thing at a time**, and alternate "before" and "after".

@@ -45,10 +45,13 @@ if [ "$mode" = system ]; then
     item "Shutdown: wait 5 seconds for the fingerprint service, not 90" finger finger_fix
     item "Boot menu: Arch, then LTS, then GRUB" order order_fix
     if grep -qs 'P15 Gen 1' /sys/class/dmi/id/product_version && [ -f $entries/arch.conf ]; then
-        # The Intel driver waits 2 seconds for a missing chip at this connector, again and again
-        login() { grep -q '^options .*video=DP-3:d' $entries/arch.conf; }
-        login_fix() { sed -i '/video=DP-3:d/! s/^options .*/& video=DP-3:d/' $entries/arch.conf; }
-        item "Login screen: leave out the dead screen connector" login login_fix
+        # The Intel driver waits 1 to 2 seconds at each of these connectors, again and again. They lead to no socket
+        login() { grep -q '^options .*video=DP-3:d' $entries/arch.conf && grep -q '^options .*video=DP-2:d' $entries/arch.conf; }
+        login_fix() {
+            local port
+            for port in DP-3 DP-2; do sed -i "/video=$port:d/! s/^options .*/& video=$port:d/" $entries/arch.conf; done
+        }
+        item "Login screen: leave out the dead screen connectors" login login_fix
     fi
     exit $missing
 fi
@@ -110,7 +113,13 @@ preload() { on preload.service; }
 weight=~/.config/systemd/user/kitty-.scope.d/weight.conf
 weight() { cmp -s "$here/terminal-weight.conf" "$weight"; }
 weight_fix() { mkdir -p "${weight%/*}" && cp "$here/terminal-weight.conf" "$weight" && systemctl --user daemon-reload; }
-ready() { on code-ready.service && cmp -s "$dots/vscode/ready-window/code-ready" ~/.local/bin/code-ready; }
+ready() {
+    on code-ready.service && cmp -s "$dots/vscode/ready-window/code-ready" ~/.local/bin/code-ready &&
+        cmp -s "$dots/vscode/ready-window/code" ~/.local/bin/code &&
+        cmp -s "$dots/vscode/ready-window/keep-window.cjs" ~/.local/share/code-ready/keep-window.cjs
+}
+ready_apps() { on app-ready@brave.service && on app-ready@zotero.service && cmp -s "$dots/ready_apps/app-ready" ~/.local/bin/app-ready; }
+meslo() { fc-list : family | grep -q '^MesloLGS Nerd Font'; }
 extensions() { [ ! -d ~/.vscode-oss/extensions ] || python3 -I "$dots/vscode/extensions-off.py" check; }
 simpletex() { compgen -G "$HOME/.vscode-oss/extensions/dotfiles.simpletex-*/pdfjs/pdf.min.mjs" && cmp -s "$dots/simpletex/extension.js" ~/.vscode-oss/extensions/dotfiles.simpletex-*/extension.js; }
 synctex() { grep -qs -- "-synctex=1" ~/.latexmkrc; }
@@ -123,7 +132,9 @@ micro_default_fix() { xdg-mime default micro.desktop $types; }
 
 mkdir -p $apps ~/.local/bin
 item "VS Code: theme, shades and start command" code_menu "$dots/vscode/window-colors/install.sh"
-item "VS Code: last window loaded in the background" ready "$dots/vscode/ready-window/install.sh"
+item "VS Code: closed windows stay loaded" ready "$dots/vscode/ready-window/install.sh"
+item "VS Code: font Meslo" meslo "echo Install it with: sudo pacman -S ttf-meslo-nerd"
+item "Brave and Zotero: loaded in the background" ready_apps "$dots/ready_apps/install.sh"
 item "VS Code: slowest extensions off" extensions "python3 -I $dots/vscode/extensions-off.py"
 item "VS Code: path of the newest Mathematica" code_wolfram code_wolfram_fix
 item "Mathematica: menu entry without the start picture" wolfram_menu wolfram_menu_fix

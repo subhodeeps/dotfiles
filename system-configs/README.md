@@ -143,7 +143,7 @@ uv pip install -r <label>-requirements.txt --python <path>/bin/python
 Configurations located in the EFI System Partition under `/loader/` (find the ESP with `sudo bootctl -p`). `random-seed` is excluded from the backup on purpose.
 
 * **loader/loader.conf**: Default entry, timeout and editor settings.
-* **loader/entries/\*.conf**: Kernel, initramfs and kernel parameters for each boot entry. `sort-key` sets the order in the menu. `video=DP-3:d` is only for the ThinkPad P15 Gen 1: it leaves out a dead screen connector that delayed the login screen.
+* **loader/entries/\*.conf**: Kernel, initramfs and kernel parameters for each boot entry. `sort-key` sets the order in the menu. `video=DP-3:d` and `video=DP-2:d` are only for the ThinkPad P15 Gen 1: they leave out two dead screen connectors that delayed the login screen.
   * Entries name the root partition (`root=UUID=...`). As in `fstab`, replace `ID-FROM-LSBLK` with the current ID from `lsblk -f`.
   * *Restore*: `ESP=$(sudo bootctl -p)`, then `sudo cp loader/loader.conf "$ESP/loader/"` and copy the edited entries into `"$ESP/loader/entries/"`.
 * *Post-restore*: On a fresh install run `sudo bootctl install`; on an existing one run `sudo bootctl update` to ensure the bootloader is correctly synchronized.

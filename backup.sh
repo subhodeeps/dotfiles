@@ -308,7 +308,8 @@ echo "User Dotfiles Backup complete! Ready to commit and push."
 
 echo "----------------------------------------------------"
 echo "Requesting sudo password to backup system configs..."
-if ! sudo -v; then
+# Without a terminal, sudo would count as a failed login, and three of them lock the account for 10 minutes
+if ! { [ -t 0 ] && sudo -v; }; then
     echo "! No password, so the system configs stay as they were."
     check_private
     exit 1

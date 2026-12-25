@@ -17,7 +17,7 @@ cp package.json extension.js viewer.mjs viewer.css "$folder/extension/"
 tar xzf "$file" -C "$folder"
 cd "$folder"
 cp package/LICENSE package/build/pdf.min.mjs package/build/pdf.worker.min.mjs extension/pdfjs/
-cp -r package/{cmaps,standard_fonts,wasm,iccs} extension/pdfjs/
+cp -r package/{cmaps,standard_fonts,wasm} extension/pdfjs/
 python3 -c 'import shutil; shutil.make_archive("simpletex", "zip", ".", "extension")'
 mv simpletex.zip simpletex.vsix
 code --install-extension simpletex.vsix --force

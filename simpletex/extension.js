@@ -160,6 +160,7 @@ function complete(file) {
 }
 
 function activate(context) {
+  showPages(context);
   context.subscriptions.push(
     vscode.window.registerCustomEditorProvider(TYPE, new Viewer(context.extensionPath), {
       webviewOptions: { retainContextWhenHidden: true, enableFindWidget: true },
@@ -170,3 +171,16 @@ function activate(context) {
   );
 }
 module.exports = { activate, fields };
+
+/** VS Code shows the raw text of a PDF that was opened before it knew this viewer. Show such a tab as pages instead. */
+function showPages(context) {
+  const raw = (tab) => tab?.input instanceof vscode.TabInputText && tab.input.uri.scheme === "file" && /\.pdf$/i.test(tab.input.uri.path);
+  // Only those from the start. Later, "Reopen Editor With > Text Editor" is what you want
+  const waiting = new Set(vscode.window.tabGroups.all.flatMap((group) => group.tabs).filter(raw).map((tab) => tab.input.uri.toString()));
+  const repair = () => {
+    const tab = vscode.window.tabGroups.activeTabGroup.activeTab;
+    if (raw(tab) && waiting.delete(tab.input.uri.toString())) vscode.commands.executeCommand("reopenActiveEditorWith", "simpletex.pdf");
+  };
+  if (waiting.size) context.subscriptions.push(vscode.window.tabGroups.onDidChangeTabs(repair));
+  repair();
+}

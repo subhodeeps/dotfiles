@@ -40,7 +40,7 @@ dotfiles/
 ├── scripts/                    # ~/scripts
 ├── vscode/                     # settings.json, keybindings.json, argv.json, extensions.txt,
 │                               # window-colors/ (own extension: Spacemacs theme, shades),
-│                               # ready-window/ (the last window, already loaded),
+│                               # ready-window/ (closed windows stay loaded),
 │                               # mathematica-kernel/ (Mathematica in .ipynb notebooks)
 ├── zotero/                     # prefs.js, extensions.txt
 ├── venvs/                      # upgrade-numerics.sh + <env>.lock/ specs
@@ -50,6 +50,7 @@ dotfiles/
 ├── installation_guides/        # How this system was installed, NVIDIA crash recovery (see its README.md)
 ├── hybrid_graphics/            # How to use Intel and NVIDIA together (see its README.md)
 ├── performance_analysis/       # CPU heat and speed, battery health (see its README.md)
+├── ready_apps/                 # Brave and Zotero, already loaded (see its README.md)
 ├── simpletex/                  # Own VS Code extension: PDF beside LaTeX, with SyncTeX (see its README.md)
 ├── tex_stuff/                  # How LaTeX works here: micro, bookokrat, VS Code, purrtex (see its README.md)
 ├── workflow/                   # Records which program is used on which desktop (see its README.md)
@@ -73,7 +74,7 @@ dotfiles/
 | `python3 performance_analysis/battery_health.py` | Compares the battery with the day it was made ([report](performance_analysis/battery_health.md)) | by itself, on the 1st of each month |
 | `utils/keep-caffeine.sh now` | Checks that caffeine really keeps the screen on | by itself |
 | `claude_fixes/preload.sh` | Reads the big programs into memory, for a faster first start | by itself, at every login |
-| `code-ready off` | Ends the hidden VS Code ([why it is there](vscode/ready-window/README.md)) | before a long simulation |
+| `app-ready off` | Ends the hidden [VS Code](vscode/ready-window/README.md), [Brave and Zotero](ready_apps/README.md) | before a long simulation |
 | `workflow/workflow.py` | Shows which programs are used on which desktop | when you like |
 
 ### Backup Workflow
@@ -177,11 +178,13 @@ cp vscode/argv.json ~/.vscode-oss/
 grep -vE '^(dotfiles|wolframresearch)\.' vscode/extensions.txt | xargs -n1 code --install-extension
 ```
 
+The text font is Meslo: `sudo pacman -S ttf-meslo-nerd`
+
 These extensions aren't in the store of this build:
 
 * **Spacemacs theme and a shade for each window:** `vscode/window-colors/install.sh`. The settings above name this theme. It also adds `code-window`, the start command of the application menu, which avoids a slow start.
 * **PDF beside LaTeX, with SyncTeX:** `simpletex/install.sh` ([more](simpletex/README.md))
-* **The last window, already loaded:** `vscode/ready-window/install.sh` ([more](vscode/ready-window/README.md))
+* **Closed windows stay loaded, so VS Code opens at once:** `vscode/ready-window/install.sh` ([more](vscode/ready-window/README.md))
 * **GitLens off,** if it is installed: `python3 vscode/extensions-off.py`, while VS Code is closed
 * **Mathematica notebooks (`.vsnb`):** download the `.vsix` file from [Wolfram's release page](https://github.com/WolframResearch/vscode-wolfram/releases), then `code --install-extension <file>.vsix`. After an update of Mathematica, change `wolfram.systemPath` in the settings.
 
@@ -192,6 +195,10 @@ for e in numerics pytorch_env; do ~/venvs/$e/bin/python -m ipykernel install --u
 julia -e 'using IJulia; IJulia.installkernel("Julia", "--project=@."; julia=`/usr/bin/julia`, specname="julia", displayname="Julia")'
 vscode/mathematica-kernel/install.sh    # Mathematica in .ipynb notebooks; uses the newest version in /usr/local/Wolfram
 ```
+
+### Brave and Zotero, already loaded
+
+`ready_apps/install.sh` ([more](ready_apps/README.md))
 
 ### Zotero
 
