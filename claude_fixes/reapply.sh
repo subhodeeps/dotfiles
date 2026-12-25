@@ -44,6 +44,12 @@ if [ "$mode" = system ]; then
     }
     item "Shutdown: wait 5 seconds for the fingerprint service, not 90" finger finger_fix
     item "Boot menu: Arch, then LTS, then GRUB" order order_fix
+    if grep -qs 'P15 Gen 1' /sys/class/dmi/id/product_version && [ -f $entries/arch.conf ]; then
+        # The Intel driver waits 2 seconds for a missing chip at this connector, again and again
+        login() { grep -q '^options .*video=DP-3:d' $entries/arch.conf; }
+        login_fix() { sed -i '/video=DP-3:d/! s/^options .*/& video=DP-3:d/' $entries/arch.conf; }
+        item "Login screen: leave out the dead screen connector" login login_fix
+    fi
     exit $missing
 fi
 [[ $mode == show || $mode == fix ]] || { sed -n '2,8s/^# \{0,1\}//p' "$0"; exit 1; }

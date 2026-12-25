@@ -2,7 +2,7 @@
 
 What Claude Code and I repaired on this laptop: the problem, the cause, the fix, how it was checked, and the way back. New entries go to the end.
 
-System: ThinkPad P15 Gen 1, Arch Linux, KDE Plasma 6.8 on Wayland with Krohnkite. **As of 25 December 2026, 09:30.**
+System: ThinkPad P15 Gen 1, Arch Linux, KDE Plasma 6.8 on Wayland with Krohnkite. **As of 25 December 2026, 09:25.**
 
 | Tool in this folder | What it does |
 |---|---|
@@ -25,7 +25,7 @@ Run `claude_fixes/reapply.sh` after such an update, or on a new system after cop
 | kitty's icon | the same |
 | Tiling, virtual desktops, window rules | a new installation. An update of Krohnkite can rename its settings |
 | Preloading, speakers, caffeine, battery report, micro as default | a new installation |
-| Boot menu order, 5 seconds for the fingerprint service | a new installation: `sudo claude_fixes/reapply.sh system` |
+| Boot menu order, faster login screen, 5 seconds for the fingerprint service | a new installation: `sudo claude_fixes/reapply.sh system` |
 
 Updates of Arch packages don't touch files in the home folder, in `/etc/systemd/system` or our own boot entries.
 
@@ -35,7 +35,8 @@ Updates of Arch packages don't touch files in the home folder, in `/etc/systemd/
 - [ ] Mathematica's window and the screenshot tool: confirmed in the test desktop only.
 - [ ] The first start after a boot still feels slow, although the files are in memory. Which program, and why, is open.
 - [ ] The login screen comes late, see below.
-- [ ] optimus-manager, as the last step: [`hybrid_graphics/README.md`](../hybrid_graphics/README.md)
+- [x] optimus-manager is switched off. Open: let the NVIDIA card sleep, and uninstall it after a good week: [`hybrid_graphics/README.md`](../hybrid_graphics/README.md)
+- [ ] The fans run more often, see below.
 - [ ] `rmlint` is still 2.10.3 from the AUR. `rmlint-git` had 2.11.0. Read the package diff before building it.
 - [ ] Clean the fans and vents, then repeat the heat test.
 
@@ -207,11 +208,31 @@ Fixes:
 
 ---
 
-### The login screen comes late
+### The login screen came late
 
-**Seen:** the system is ready 5.5 s after the start of the kernel, but the login screen only at 20.5 s. It is the same in the last 8 boots, with the kernels 6.18 and 7.3.
-**Likely cause:** the Intel driver looks for an adapter chip (LSPCON) at port D, the connector `DP-3`, and doesn't find it. Each attempt takes 2 s, and every search for screens repeats it: about 5 times up to the login screen, and 3 times after it.
-**Plan:** switch this connector off with `video=DP-3:d` in the boot entry, first for a single start. Before that, find out whether it belongs to the HDMI socket. **Not done yet.**
+**Seen:** the system was ready 5 s after the start of the kernel, but the login screen only after 18 to 25 s. It was the same in 8 boots, with the kernels 6.18 and 7.3.
+**Cause:** the Intel driver looks for an adapter chip (LSPCON) at port D, the connector `DP-3`, and never finds it. Each attempt takes 2 s, and every search for screens repeats it.
+**Fix:** `video=DP-3:d` in the boot entry. The driver then leaves this connector alone. The built-in screen is `eDP-1`.
+**Checked with real boots:**
+
+| Boot | Failed attempts | Login screen ready after |
+|---|---|---|
+| before | 10 | 20.5 s |
+| after the switch away from optimus-manager | 12 | 25.3 s |
+| with `video=DP-3:d` | 1 | **16.3 s** |
+
+**Not checked:** a monitor at the HDMI socket. It should belong to the NVIDIA card, which has an HDMI port of its own (`HDMI-A-3`).
+**Way back:** `sudo cp /root/arch.conf.before /efi/loader/entries/arch.conf`. The LTS entry doesn't have this option.
+
+### optimus-manager switched off
+
+Done with [`hybrid_graphics/graphics.sh switch`](../hybrid_graphics/README.md) at 09:13. After the restart, all checks are OK: the desktop runs on Intel, `prime-run` on the Quadro, the driver for the NVIDIA card's ports loads, and normal programs are no longer sent to that card. The card still stays on (about 6.5 W). Letting it sleep and removing the package are the next steps of the guide.
+
+### Fans, and VS Code once more
+
+**Fans:** when nothing starts, the processor sleeps 95 % of the time at 53 °C. Program starts drive it to 92 °C within seconds. VS Code alone uses about 14 s of processor time in its first 6 s, 9.5 s of that without any extension. The NVIDIA card adds a steady 6.5 W. **Not done:** let the card sleep (`hybrid_graphics/graphics.sh sleep`), clean the fans.
+
+**VS Code:** a brand-new profile without extensions isn't faster than the present one. Hiding the NVIDIA card from it made it slower (2.8 s instead of 1.3 s), so that wasn't applied. The first picture now came after 1.2 s, in the morning after 0.7 s. The reason is not known: a new kernel, the NVIDIA display driver and a new version of the test tool came in between.
 
 ---
 
