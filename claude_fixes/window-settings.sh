@@ -15,13 +15,16 @@ rule() { # rule ID KEY=VALUE...
 # This add-on opened windows minimised and on another desktop, because it restored their last state. Tiling replaces it.
 kwin Plugins rememberwindowpositionsEnabled false
 
-# A click in the taskbar moves a window to the current desktop. Without our script it would be on both.
+# A click in the taskbar goes to the desktop of the window. An icon with several windows shows a preview of each
 scripts=${XDG_DATA_HOME:-$HOME/.local/share}/kwin/scripts
 mkdir -p "$scripts"
 rm -rf "$scripts/one-desktop"
-cp -r "$here/one-desktop" "$scripts/"
-kwin Plugins one-desktopEnabled true
-kwin Windows ActivationDesktopPolicy BringToCurrentDesktop
+kwin Windows ActivationDesktopPolicy SwitchToOtherDesktop
+qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
+    for (const panel of panels()) for (const part of panel.widgets()) if (part.type == "org.kde.plasma.icontasks") {
+        part.currentConfigGroup = ["General"];
+        part.writeConfig("groupedTaskVisualization", 1);
+    }' > /dev/null || echo "The taskbar was not changed: Plasma is not running."
 
 # Krohnkite. [name] means "contains". Meta+F tiles a single window of these programs anyway.
 kwin Script-krohnkite floatingClass '[wolfram],xpad,steam'

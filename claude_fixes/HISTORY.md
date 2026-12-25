@@ -2,7 +2,7 @@
 
 What Claude Code and I repaired on this laptop: the problem, the cause, the fix, how it was checked, and the way back. New entries go to the end.
 
-System: ThinkPad P15 Gen 1, Arch Linux, KDE Plasma 6.8 on Wayland with Krohnkite. **As of 25 December 2026, 12:24.**
+System: ThinkPad P15 Gen 1, Arch Linux, KDE Plasma 6.8 on Wayland with Krohnkite. **As of 25 December 2026, 12:37.**
 
 | Tool in this folder | What it does |
 |---|---|
@@ -11,7 +11,7 @@ System: ThinkPad P15 Gen 1, Arch Linux, KDE Plasma 6.8 on Wayland with Krohnkite
 | [`reapply.sh`](reapply.sh) | Finds fixes that an update or a new installation has undone, and sets them again |
 | [`preload.sh`](preload.sh) | Reads the big programs into memory at login |
 | [`speakers/`](speakers/) | The filter for the built-in speakers |
-| [`fingerprint-test.sh`](fingerprint-test.sh) | Counts how often the reader recognises your finger |
+| [`fingerprint-test.py`](fingerprint-test.py) | Counts how often the reader recognises your finger |
 | [`window-settings.sh`](window-settings.sh) | Sets everything from "Windows and tiling" below again, for example on a new system |
 
 ## Fixes that can get lost
@@ -36,7 +36,7 @@ Updates of Arch packages don't touch files in the home folder, in `/etc/systemd/
 - [x] Restarted at 09:05 with the kernel 7.3.10. The window settings are active, and Zotero's message floats.
 - [ ] Mathematica's window and the screenshot tool: confirmed in the test desktop only.
 - [ ] VS Code, Brave and Zotero in the background: a real login and logout.
-- [ ] The fingerprint reader: the test with your finger, and a real sleep, see below.
+- [ ] The fingerprint reader: store the finger again, then test it. And a real sleep, see below.
 - [ ] On 19 and 20 December, the laptop woke up again soon after each sleep, 756 times in all. The log gives no reason. The sleep on 24 December was normal.
 - [ ] The first start after a boot still feels slow, although the files are in memory. Which program, and why, is open.
 - [ ] The login screen: `DP-2` is switched off from the next restart on. Then measure again, see below.
@@ -146,7 +146,7 @@ Everything here is in [`window-settings.sh`](window-settings.sh). Each problem w
 |---|---|---|
 | Windows opened and minimised themselves | The add-on "Remember Window Positions" restored the last state, also "minimised" | Add-on off. Krohnkite sets the positions anyway |
 | Apps opened on another desktop | The same add-on restored the last desktop | The same |
-| After a click in the taskbar, a window was on two desktops | KWin adds the current desktop instead of moving the window | Our own small script, [`one-desktop/`](one-desktop/) |
+| A click in the taskbar pulled the window onto the current desktop, where the tiling enlarged it | KDE's setting "bring the window to the current desktop" | `SwitchToOtherDesktop`: the click goes to the desktop of the window. An icon with several windows shows a preview of each (changed at midday) |
 | A folder opened behind the screenshot window | Krohnkite keeps tiled windows below all others | `tiledWindowsLayer=1` (normal) |
 | Mathematica: black area below the welcome window | Tiling stretches it, but its content has a fixed size | No tiling for Mathematica |
 | xpad notes and Steam's small windows were tiled | The same | No tiling for xpad and Steam |
@@ -236,7 +236,7 @@ Fixes:
 journalctl -b -o short-monotonic -t sddm-greeter-qt6 | grep 'Adding view'
 ```
 
-**Ollama starts at the same moment.** From second 4.5 to 12.3, it looks for graphics cards. That takes 3.3 s of processor time and about 0.8 GB from the disk, at every start. The log has no request to it since 22 October. `sudo systemctl disable ollama` ends only the automatic start. When it is needed: `sudo systemctl start ollama`. How much this helps the login screen isn't measured.
+**Ollama started at the same moment.** From second 4.5 to 12.3, it looked for graphics cards. That took 3.3 s of processor time and about 0.8 GB from the disk, at every start. The log has no request to it since 22 October. So its automatic start is off now (`sudo systemctl disable ollama`). When it is needed: `sudo systemctl start ollama`. How much this helps the login screen isn't measured.
 **If that isn't enough:** the login screen also waits 2.6 s for the Intel driver. It could be loaded earlier, from the initramfs (`MODULES=(i915 ...)`).
 **Way back, for both connectors:** `sudo sed -i 's/ video=DP-[23]:d//g' /efi/loader/entries/arch.conf`. The LTS entry doesn't have these options.
 
@@ -369,7 +369,8 @@ Three more errors came up with that:
 
 **Cause of the first:** the fingerprint service gets stuck when the laptop sleeps while it waits for a finger. Without a sleep, it ended by itself within about a minute, 17 times out of 18, and once a shutdown came first. With a sleep, it never did, 3 times out of 3. One of these lasted from 14 to 25 December. This is also why the shutdown had to wait.
 **Fix:** [`fingerprint-sleep.service`](fingerprint-sleep.service) ends the service before each sleep and once more after it. It starts again when a program asks for a finger. `sudo claude_fixes/reapply.sh system` installs it.
-**Checked:** the order, with a pretended sleep. **Not checked yet:** a real sleep. The log also doesn't show how well the reader recognises a finger. That is what `fingerprint-test.sh` is for.
+**Checked:** the order, with a pretended sleep. **Not checked yet:** a real sleep.
+**The finger itself:** [`fingerprint-test.py`](fingerprint-test.py) counts how often it is recognised. On 25 December it was 3 of 10, with clear pictures. So the stored finger is the problem: store it again, and place it a little differently for each touch.
 **Way back:** `sudo systemctl disable fingerprint-sleep.service`, then delete the file in `/etc/systemd/system`.
 
 ### `sudo` refused the right password

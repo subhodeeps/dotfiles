@@ -168,6 +168,7 @@ DialogHeight=630
 DialogWidth=810
 
 [Containments][2][Applets][5][Configuration][General]
+groupedTaskVisualization=1
 launchers=applications:systemsettings.desktop,applications:org.kde.dolphin.desktop,applications:code-oss.desktop,applications:xpad.desktop,applications:sourcegit.desktop,applications:com.brave.Browser.desktop,applications:kitty.desktop,applications:zotero.desktop,applications:spotify-launcher.desktop,applications:steam.desktop,applications:calibre-gui.desktop,applications:com.wolfram.Wolfram.15.0.desktop
 showOnlyCurrentDesktop=false
 

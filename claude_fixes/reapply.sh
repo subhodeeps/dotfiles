@@ -104,11 +104,10 @@ kitty_menu() { [ -f ~/.config/kitty/kitty.app.png ] && cmp -s <(kitty_entry) $ap
 kitty_menu_fix() { cp "$dots/kitty/kitty.app.png" ~/.config/kitty/ && kitty_entry > $apps/kitty.desktop && kbuildsycoca6; }
 windows() {
     key() { [ "$(kreadconfig6 --file kwinrc --group "$1" --key "$2")" = "$3" ]; }
-    key Plugins rememberwindowpositionsEnabled false && key Plugins one-desktopEnabled true &&
+    key Plugins rememberwindowpositionsEnabled false && key Windows ActivationDesktopPolicy SwitchToOtherDesktop &&
         key Script-krohnkite floatingClass '[wolfram],xpad,steam' && key Script-krohnkite tiledWindowsLayer 1 &&
         key Script-krohnkite floatSkipPagerWindows true && [ -d ~/.local/share/kwin/scripts/krohnkite ] &&
-        grep -q '^title=Progress$' ~/.config/kwinrulesrc &&
-        cmp -s "$here/one-desktop/contents/code/main.js" ~/.local/share/kwin/scripts/one-desktop/contents/code/main.js
+        grep -q '^title=Progress$' ~/.config/kwinrulesrc
 }
 on() { systemctl --user is-enabled --quiet "$1"; }
 speakers() { ! grep -qs 'P15 Gen 1' /sys/class/dmi/id/product_version || { on speaker-output.service && on filter-chain.service &&

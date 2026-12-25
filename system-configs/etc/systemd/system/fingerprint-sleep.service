@@ -1,0 +1,16 @@
+# The fingerprint service gets stuck when the laptop sleeps while it waits for a finger. The lock screen then can't
+# use the reader any more. So the service ends before the sleep, and once more after it, in case something had started
+# it again in the last moment. It starts by itself when a program asks for a finger.
+[Unit]
+Description=End the fingerprint service around sleep
+Before=sleep.target
+StopWhenUnneeded=yes
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=-/usr/bin/systemctl stop fprintd.service
+ExecStop=-/usr/bin/systemctl stop fprintd.service
+
+[Install]
+WantedBy=sleep.target

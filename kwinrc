@@ -11,7 +11,6 @@ Rows=1
 
 [Plugins]
 krohnkiteEnabled=true
-one-desktopEnabled=true
 rememberwindowpositionsEnabled=false
 slidebackEnabled=true
 wobblywindowsEnabled=true
@@ -88,7 +87,7 @@ padding=4
 tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
 
 [Windows]
-ActivationDesktopPolicy=BringToCurrentDesktop
+ActivationDesktopPolicy=SwitchToOtherDesktop
 
 [Xwayland]
 Scale=1

@@ -69,7 +69,7 @@ dotfiles/
 | `./arch-maintenance.sh` | Menu for cleaning caches, logs and packages that nothing needs | once a month |
 | `sudo bash utils/fix-system.sh` | Repairs what the check of December 2026 found: snapshots, memory, boot entries, SSH. It lists every change, asks, and makes a snapshot first | once; a second run only does what is missing |
 | `hybrid_graphics/graphics.sh check` | Shows whether both graphics cards work ([guide](hybrid_graphics/README.md)) | after a kernel or NVIDIA update |
-| `claude_fixes/fingerprint-test.sh` | Counts how often the reader recognises your finger | when it refuses you often |
+| `claude_fixes/fingerprint-test.py` | Counts how often the reader recognises your finger | when it refuses you often |
 | `claude_fixes/reapply.sh` | Finds own fixes that an update has undone. With `fix`, it sets them again ([history](claude_fixes/HISTORY.md)) | after an update of VS Code, kitty, Mathematica or Krohnkite, and on a new system |
 | `sudo python3 performance_analysis/cpu_limits.py test` | Measures heat and speed for 15 minutes ([results](performance_analysis/README.md)) | after cleaning the fans |
 | `python3 performance_analysis/battery_health.py` | Compares the battery with the day it was made ([report](performance_analysis/battery_health.md)) | by itself, on the 1st of each month |

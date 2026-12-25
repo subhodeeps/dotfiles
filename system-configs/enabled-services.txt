@@ -2,12 +2,13 @@ bluetooth.service
 cpupower.service
 cronie.service
 drkonqi-coredump-processor@.service
+fingerprint-sleep.service
 getty@.service
 lactd.service
 NetworkManager-dispatcher.service
 NetworkManager.service
+nvidia-persistenced.service
 nvidia-powerd.service
-ollama.service
 sddm.service
 sshd.service
 sunshine-guard.service
