@@ -439,7 +439,16 @@ echo 'PasswordAuthentication no' | sudo tee /etc/ssh/sshd_config.d/10-keys-only.
 sudo sshd -t && sudo systemctl restart sshd
 ```
 
-## 19. Final check
+## 19. Fingerprint reader, and own repairs
+
+```bash
+sudo pacman -S fprintd
+sudo ~/dotfiles/claude_fixes/reapply.sh system
+```
+
+Store your fingers in *System Settings → Users → Configure Fingerprint Authentication*. The second command sets the order of the boot menu, a faster login screen, and two repairs for the fingerprint service. It gets stuck when the laptop sleeps, and then holds up the shutdown ([history](../claude_fixes/HISTORY.md)).
+
+## 20. Final check
 
 ```bash
 systemctl --failed                                   # 0 loaded units

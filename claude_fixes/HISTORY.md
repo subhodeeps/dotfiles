@@ -2,7 +2,7 @@
 
 What Claude Code and I repaired on this laptop: the problem, the cause, the fix, how it was checked, and the way back. New entries go to the end.
 
-System: ThinkPad P15 Gen 1, Arch Linux, KDE Plasma 6.8 on Wayland with Krohnkite. **As of 25 December 2026, 12:18.**
+System: ThinkPad P15 Gen 1, Arch Linux, KDE Plasma 6.8 on Wayland with Krohnkite. **As of 25 December 2026, 12:24.**
 
 | Tool in this folder | What it does |
 |---|---|
@@ -11,6 +11,7 @@ System: ThinkPad P15 Gen 1, Arch Linux, KDE Plasma 6.8 on Wayland with Krohnkite
 | [`reapply.sh`](reapply.sh) | Finds fixes that an update or a new installation has undone, and sets them again |
 | [`preload.sh`](preload.sh) | Reads the big programs into memory at login |
 | [`speakers/`](speakers/) | The filter for the built-in speakers |
+| [`fingerprint-test.sh`](fingerprint-test.sh) | Counts how often the reader recognises your finger |
 | [`window-settings.sh`](window-settings.sh) | Sets everything from "Windows and tiling" below again, for example on a new system |
 
 ## Fixes that can get lost
@@ -26,7 +27,7 @@ Run `claude_fixes/reapply.sh` after such an update, or on a new system after cop
 | Tiling, virtual desktops, window rules | a new installation. An update of Krohnkite can rename its settings |
 | VS Code keeps closed windows | a new installation. If an update breaks it, windows close normally |
 | Preloading, speakers, caffeine, battery report, micro as default | a new installation |
-| Boot menu order, faster login screen, 5 seconds for the fingerprint service | a new installation: `sudo claude_fixes/reapply.sh system` |
+| Boot menu order, faster login screen, fingerprint service | a new installation: `sudo claude_fixes/reapply.sh system` |
 
 Updates of Arch packages don't touch files in the home folder, in `/etc/systemd/system` or our own boot entries.
 
@@ -35,6 +36,8 @@ Updates of Arch packages don't touch files in the home folder, in `/etc/systemd/
 - [x] Restarted at 09:05 with the kernel 7.3.10. The window settings are active, and Zotero's message floats.
 - [ ] Mathematica's window and the screenshot tool: confirmed in the test desktop only.
 - [ ] VS Code, Brave and Zotero in the background: a real login and logout.
+- [ ] The fingerprint reader: the test with your finger, and a real sleep, see below.
+- [ ] On 19 and 20 December, the laptop woke up again soon after each sleep, 756 times in all. The log gives no reason. The sleep on 24 December was normal.
 - [ ] The first start after a boot still feels slow, although the files are in memory. Which program, and why, is open.
 - [ ] The login screen: `DP-2` is switched off from the next restart on. Then measure again, see below.
 - [x] optimus-manager is switched off. Open: uninstall it after a good week: [`hybrid_graphics/README.md`](../hybrid_graphics/README.md)
@@ -131,9 +134,9 @@ It now comes from Arch (`code`) instead of the AUR.
 | Problem | Cause | Fix |
 |---|---|---|
 | GRUB on top of the boot menu | `fix-system.sh` added the entries without an order | `sort-key` in the entries: Arch, LTS, GRUB |
-| Shutdown waited 80 seconds | The fingerprint service hung and ignored the stop signal, also on 4 and 7 December | `/etc/systemd/system/fprintd.service.d/stop.conf` with `TimeoutStopSec=5` |
+| Shutdown waited 80 seconds | The fingerprint service hung and ignored the stop signal, also on 4 and 7 December. Why it hangs: see "The fingerprint was refused" | `/etc/systemd/system/fprintd.service.d/stop.conf` with `TimeoutStopSec=5` |
 
-`fix-system.sh` doesn't contain these two, so on a new system run `sudo claude_fixes/reapply.sh system` after it. Way back for the second one: delete the folder `fprintd.service.d` and run `sudo systemctl daemon-reload`.
+`fix-system.sh` doesn't contain these, so on a new system run `sudo claude_fixes/reapply.sh system` after it. Way back for the second one: delete the folder `fprintd.service.d` and run `sudo systemctl daemon-reload`.
 
 ### Windows and tiling
 
@@ -355,6 +358,25 @@ Three more errors came up with that:
 **Kept** in `~/.config/Code` (66 MB): the settings, old versions of 76 files, and the chats.
 **The space isn't free yet,** because Timeshift's snapshots still hold these files. It keeps 3 weekly snapshots, and 3 from before updates. So this should end by itself after about three weeks.
 
+### The fingerprint was refused
+
+**Seen in the log since 1 December:** the reader works, 7 fingers are stored, and there is no newer firmware. Often the finger wasn't even read:
+
+| What happened | When |
+|---|---|
+| The lock screen couldn't use the reader: "already claimed" | 66 times, on 3, 4, 17 and 24 December |
+| The account was locked for 10 minutes after wrong passwords. Then the lock screen refuses fingers too | 24 December, 21:02 |
+
+**Cause of the first:** the fingerprint service gets stuck when the laptop sleeps while it waits for a finger. Without a sleep, it ended by itself within about a minute, 17 times out of 18, and once a shutdown came first. With a sleep, it never did, 3 times out of 3. One of these lasted from 14 to 25 December. This is also why the shutdown had to wait.
+**Fix:** [`fingerprint-sleep.service`](fingerprint-sleep.service) ends the service before each sleep and once more after it. It starts again when a program asks for a finger. `sudo claude_fixes/reapply.sh system` installs it.
+**Checked:** the order, with a pretended sleep. **Not checked yet:** a real sleep. The log also doesn't show how well the reader recognises a finger. That is what `fingerprint-test.sh` is for.
+**Way back:** `sudo systemctl disable fingerprint-sleep.service`, then delete the file in `/etc/systemd/system`.
+
+### `sudo` refused the right password
+
+**Cause:** Arch locks an account for 10 minutes after 3 failed logins. Claude had started `backup.sh` in the background several times. There, `sudo` can't ask for a password, and each time counts as a failed login. On 25 December this locked the account at 08:50 and 10:25. At 12:14 it needed only two typing errors more.
+**Fix:** `backup.sh` asks for `sudo` only in a terminal. `faillock --user "$USER" --reset` ends a lock at once, without a password.
+
 ### Workflow
 
 [`workflow/workflow.py`](../workflow/workflow.py) records which program is used on which desktop, and shows a report. No titles, no contents, only on this computer. New keys: Ctrl+Shift+F1 to F4 send a window to a desktop, like Ctrl+F1 to F4 switch to it. The third desktop was named "Desktop 4" and is now "Desktop 3".
@@ -369,6 +391,6 @@ Three more errors came up with that:
 - **Test with real files.** The PDF viewer was only tested with LaTeX papers, and most journal articles stayed white.
 - **Look at how it is really used.** The preloaded VS Code worked in every test, but each test waited 10 seconds before the click.
 - **End your own tests.** A test process that was left over started copies of Zotero for about 15 minutes, and made everything slower.
-- **No `sudo` without a terminal.** Each run of `backup.sh` in the background counted as a failed login. With two typing errors, that locked the account for 10 minutes, and `sudo` refused the right password. The script now asks only in a terminal. `faillock --user "$USER" --reset` ends such a lock.
+- **No `sudo` in the background.** Each time counts as a failed login, see above.
 - **Look at good results too.** calibre "started" in 0.5 s without plugins, but it was only the setup assistant.
 - **Change one thing at a time**, and alternate "before" and "after".

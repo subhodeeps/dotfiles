@@ -160,5 +160,6 @@ systemctl list-unit-files --state=enabled --no-legend | awk '{print $1}' | diff 
 * **etc/systemd/system/**: Own services, which no package brings back.
   * *Restore*: `sudo cp etc/systemd/system/<name> /etc/systemd/system/`, then `sudo systemctl daemon-reload && sudo systemctl enable --now <name>`
 * **etc/systemd/system/fprintd.service.d/stop.conf**: The fingerprint service gets 5 seconds to stop, not 90. It used to hold up the shutdown.
-  * *Restore* this and the two boot settings above: `sudo ~/dotfiles/claude_fixes/reapply.sh system`
+* **etc/systemd/system/fingerprint-sleep.service**: Ends the fingerprint service around each sleep, because it gets stuck otherwise.
+  * *Restore* both, and the boot settings above: `sudo ~/dotfiles/claude_fixes/reapply.sh system`
 * **etc/ssh/sshd_config.d/10-keys-only.conf**: No logins with a password. Copy your SSH key to this computer and test it **before** you restore this file.

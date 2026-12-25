@@ -3,7 +3,7 @@
 #
 #     reapply.sh                 show what is missing, change nothing
 #     reapply.sh fix             set the missing ones again
-#     sudo reapply.sh system     the same for the two fixes that belong to the system (boot menu, fingerprint service)
+#     sudo reapply.sh system     the same for the fixes that belong to the system (boot entries, fingerprint service)
 #
 # Run it after an update of VS Code, kitty, Mathematica or Krohnkite, and on a new system after copying the dotfiles.
 set -u
@@ -43,6 +43,10 @@ if [ "$mode" = system ]; then
         return 0
     }
     item "Shutdown: wait 5 seconds for the fingerprint service, not 90" finger finger_fix
+    unit=/etc/systemd/system/fingerprint-sleep.service
+    reader() { cmp -s "$here/fingerprint-sleep.service" $unit && systemctl is-enabled --quiet fingerprint-sleep.service; }
+    reader_fix() { install -m 644 "$here/fingerprint-sleep.service" $unit && systemctl daemon-reload && systemctl enable --quiet fingerprint-sleep.service; }
+    item "Fingerprint reader: usable again after sleep" reader reader_fix
     item "Boot menu: Arch, then LTS, then GRUB" order order_fix
     if grep -qs 'P15 Gen 1' /sys/class/dmi/id/product_version && [ -f $entries/arch.conf ]; then
         # The Intel driver waits 1 to 2 seconds at each of these connectors, again and again. They lead to no socket
