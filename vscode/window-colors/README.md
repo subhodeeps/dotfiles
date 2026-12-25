@@ -46,6 +46,8 @@ Measured on 25 December 2026 with the `~/dotfiles` window, in seconds from the s
 | `README.md` as preview, started with `code` | 0.7 | 1.4 | 2.0 | **5.2** |
 | the same with `code-window` | 0.8 | 1.4 | 1.9 to 2.3 | **1.7 to 1.8** |
 
+Most of the time, this start no longer happens, because [closed windows stay loaded](../ready-window/README.md).
+
 GitLens is switched off since then, with [`extensions-off.py`](../extensions-off.py). In a terminal, `code .` starts VS Code directly. `code-window .` starts it with this step.
 
 ## Remove it

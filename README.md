@@ -120,7 +120,7 @@ The user configs below can be copied directly.
 Install Oh My Zsh first, since its installer replaces `~/.zshrc`, then copy the configs. Reinstall any plugins referenced in `.zshrc`.
 
 ```bash
-cp .zshrc .bashrc .gitconfig .makepkg.conf ~/
+cp .zshrc .bashrc .gitconfig .makepkg.conf .latexmkrc ~/
 git config --global user.email <your address>        # the backup leaves it out
 cp starship.toml ~/.config/
 cp -r kitty fastfetch pet btop micro bookokrat ~/.config/
@@ -135,7 +135,7 @@ sed "s#^Icon=.*#Icon=$HOME/.config/kitty/kitty.app.png#" /usr/share/applications
 for f in /usr/share/applications/com.wolfram.Wolfram.*.desktop; do
     sed 's#^\(Exec=.*/WolframNB\) #\1 -nosplash #' "$f" > $menu/"${f##*/}"
 done
-claude_fixes/window-settings.sh    # tiling, virtual desktops, window rules; counts from the next login
+claude_fixes/window-settings.sh    # tiling, virtual desktops, taskbar, window rules; counts from the next login
 ```
 
 `bookokrat` is not in the package repositories. Download it from its [release page](https://github.com/bugzmanov/bookokrat/releases) into `~/.local/bin`. `purrtex` is built from source:
@@ -181,7 +181,7 @@ grep -vE '^(dotfiles|wolframresearch)\.' vscode/extensions.txt | xargs -n1 code 
 
 The text font is Meslo: `sudo pacman -S ttf-meslo-nerd`
 
-These extensions aren't in the store of this build:
+These parts aren't in the store of this build:
 
 * **Spacemacs theme and a shade for each window:** `vscode/window-colors/install.sh`. The settings above name this theme. It also adds `code-window`, the start command of the application menu, which avoids a slow start.
 * **PDF beside LaTeX, with SyncTeX:** `simpletex/install.sh` ([more](simpletex/README.md))
@@ -204,3 +204,14 @@ vscode/mathematica-kernel/install.sh    # Mathematica in .ipynb notebooks; uses 
 ### Zotero
 
 Close Zotero, then copy `zotero/prefs.js` into the profile folder (`~/.zotero/zotero/<profile>.default/`, or under `~/.var/app/org.zotero.Zotero/` for the Flatpak version). Reinstall the extensions listed in `zotero/extensions.txt`.
+
+### At the end
+
+These show which of the [repairs](claude_fixes/HISTORY.md) are still missing, and set them again: speakers, preloading, priority for windows, default programs, boot entries, fingerprint service.
+
+```bash
+claude_fixes/reapply.sh                # shows what is missing
+claude_fixes/reapply.sh fix            # sets it again
+sudo claude_fixes/reapply.sh system    # the same for the system
+workflow/workflow.py install           # optional: records which program is used on which desktop
+```

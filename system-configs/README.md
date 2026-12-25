@@ -91,16 +91,16 @@ git log -p -3               # read the last three changes
 ```
 
   * *Only if all of it is harmless*: `makepkg -si`
-* **flatpak/**: Flatpak apps (`apps-system.txt`, `apps-user.txt`: app ID and remote), remotes (`remotes-*.txt`) and permission overrides.
+* **flatpak/**: Flatpak apps (`apps-system.txt` and, if there are any, `apps-user.txt`: app ID and remote), remotes (`remotes-*.txt`) and permission overrides.
   * *Add Flathub*: `flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo`
   * *Restore apps*:
 
 ```bash
 while read -r app origin; do flatpak install -y --noninteractive "$origin" "$app"; done < flatpak/apps-system.txt
-while read -r app origin; do flatpak install -y --noninteractive --user "$origin" "$app"; done < flatpak/apps-user.txt
+while read -r app origin; do flatpak install -y --noninteractive --user "$origin" "$app"; done < flatpak/apps-user.txt    # only if this file exists
 ```
 
-  * *Restore overrides*: `mkdir -p ~/.local/share/flatpak && cp -r flatpak/user/overrides ~/.local/share/flatpak/` and `sudo cp -r flatpak/system/overrides /var/lib/flatpak/`
+  * *Restore overrides*: `mkdir -p ~/.local/share/flatpak && cp -r flatpak/user/overrides ~/.local/share/flatpak/` and, if they exist, `sudo cp -r flatpak/system/overrides /var/lib/flatpak/`
   * Remotes other than Flathub: re-add them with their `.flatpakrepo` file; the URL in `remotes-*.txt` does not include the signing key.
 
 ## 5. Runtime Environments

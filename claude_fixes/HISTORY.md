@@ -2,7 +2,7 @@
 
 What Claude Code and I repaired on this laptop: the problem, the cause, the fix, how it was checked, and the way back. New entries go to the end.
 
-System: ThinkPad P15 Gen 1, Arch Linux, KDE Plasma 6.8 on Wayland with Krohnkite. **As of 25 December 2026, 12:37.**
+System: ThinkPad P15 Gen 1, Arch Linux, KDE Plasma 6.8 on Wayland with Krohnkite. **As of 25 December 2026, 12:42.**
 
 | Tool in this folder | What it does |
 |---|---|
@@ -24,8 +24,9 @@ Run `claude_fixes/reapply.sh` after such an update, or on a new system after cop
 | Mathematica in `.ipynb` | only a new installation. It finds the newest version itself |
 | VS Code: theme, shades, `code-window` | a new installation, or an update that changes the menu entry |
 | kitty's icon | the same |
-| Tiling, virtual desktops, window rules | a new installation. An update of Krohnkite can rename its settings |
+| Tiling, virtual desktops, taskbar, window rules | a new installation. An update of Krohnkite can rename its settings |
 | VS Code keeps closed windows | a new installation. If an update breaks it, windows close normally |
+| Brave and Zotero in the background, PDF viewer and Meslo font in VS Code, recording of the desktops | a new installation |
 | Preloading, speakers, caffeine, battery report, micro as default | a new installation |
 | Boot menu order, faster login screen, fingerprint service | a new installation: `sudo claude_fixes/reapply.sh system` |
 
@@ -33,24 +34,31 @@ Updates of Arch packages don't touch files in the home folder, in `/etc/systemd/
 
 ## Still open
 
-- [x] Restarted at 09:05 with the kernel 7.3.10. The window settings are active, and Zotero's message floats.
+**After the next restart:**
+
+- [ ] The login screen should come after about 12 s instead of 16.9 s.
+- [ ] The NVIDIA card should sleep when it is idle. Then the fans should run less, and programs shouldn't start slower.
+- [ ] VS Code, Brave and Zotero should be loaded in the background after the login. Is the first start still slow then?
+
+**While working:**
+
+- [ ] The fingerprint: store the finger again and test it. Try it after a real sleep too.
 - [ ] Mathematica's window and the screenshot tool: confirmed in the test desktop only.
-- [ ] VS Code, Brave and Zotero in the background: a real login and logout.
-- [ ] The fingerprint reader: store the finger again, then test it. And a real sleep, see below.
 - [ ] On 19 and 20 December, the laptop woke up again soon after each sleep, 756 times in all. The log gives no reason. The sleep on 24 December was normal.
-- [ ] The first start after a boot still feels slow, although the files are in memory. Which program, and why, is open.
-- [ ] The login screen: `DP-2` is switched off from the next restart on. Then measure again, see below.
-- [x] optimus-manager is switched off. Open: uninstall it after a good week: [`hybrid_graphics/README.md`](../hybrid_graphics/README.md)
-- [ ] The NVIDIA card may sleep from the next restart on. Then check that it does, that the fans run less, and that programs don't start slower.
-- [ ] The fans run more often, see below.
-- [ ] `rmlint` is still 2.10.3 from the AUR. `rmlint-git` had 2.11.0. Read the package diff before building it.
+
+**Later:**
+
+- [ ] 28 December: arrange the desktops with the recording in [`workflow/`](../workflow/README.md).
+- [ ] After a good week: uninstall optimus-manager, see [`hybrid_graphics/README.md`](../hybrid_graphics/README.md).
 - [ ] Clean the fans and vents, then repeat the heat test.
+- [ ] `rmlint` is still 2.10.3 from the AUR. `rmlint-git` had 2.11.0. Read the package diff before building it.
 
-No fix found:
+**These don't start faster.** For the first two, it no longer matters much, because they are loaded before the click:
 
-- VS Code shows its frame after 0.7 s and text and icons after 1.4 to 1.6 s, see below.
+- VS Code: 1.4 to 5 s. Now 0.3 s for a window that was closed.
+- Zotero: 3.5 to 5 s until the list of papers is there. Now 0.3 s.
 - Mathematica opens a notebook after 6.6 s. For about 2 s of that, none of its processes works: they only wait for each other. It is the same with empty settings.
-- calibre needs 2.6 s (its 13 plugins cost 0.3 s of that), and Zotero 3.5 s until the list of papers is there.
+- calibre needs 2.6 s. Its 13 plugins cost 0.3 s of that.
 
 ---
 
@@ -112,10 +120,10 @@ It now comes from Arch (`code`) instead of the AUR.
 | Problem | Fix |
 |---|---|
 | Prettier did nothing | Set as the formatter for each language. Markdown only on request (Ctrl+Shift+I), because it damages formulas |
-| Fonts, line wrapping, terminal | JetBrains Mono as in kitty, wrapping on, the same copy and paste keys as in kitty |
+| Fonts, line wrapping, terminal | JetBrains Mono as in kitty (since midday Meslo for the text), wrapping on, the same copy and paste keys as in kitty |
 | Jupyter kernels often failed | `argv.json` unlocks the functions that the Jupyter and Python extensions need. Every kernel ran a test cell |
 | Old Python environments | Replaced by `uv` environments with the same package versions and uv's own Python |
-| Mathematica in `.vsnb` | Wolfram's extension. `wolfram.systemPath` in the settings names the version, so change it after an update |
+| Mathematica in `.vsnb` | Wolfram's extension. `wolfram.systemPath` in the settings names the version. After an update, `reapply.sh fix` changes it |
 | Mathematica in `.ipynb` | Our own kernel: [`vscode/mathematica-kernel/`](../vscode/mathematica-kernel/) |
 | Windows look alike | Spacemacs theme and 36 dark shades: [`vscode/window-colors/`](../vscode/window-colors/README.md) |
 
@@ -167,15 +175,15 @@ Measured with `film.py`, in seconds from the start command. Small programs are t
 |---|---|---|---|
 | Kate, Dolphin | 0.2 to 0.3 | 0.5 | unchanged |
 | VS Code, empty window | 0.7 | 4.0 | **1.4** |
-| VS Code, window with files | 0.7 | text and icons 1.6, file list 1.8 | unchanged |
+| VS Code, window with files | 0.7 | text and icons 1.6, file list 1.8 | **0.3** after closing, see "VS Code: content at once" |
 | calibre | 1.9 | 2.6 | unchanged |
-| Zotero | 1.2 | usable 1.7, list of papers 3.5 | unchanged |
+| Zotero | 1.2 | usable 1.7, list of papers 3.5 | **0.3**, see "Brave and Zotero: already loaded" |
 | Mathematica, welcome window | 1.9 (start picture) | 4.0 | **3.0** |
 | Mathematica, notebook | 1.9 (start picture) | 7.6 | **6.6** |
 
 Ruled out:
 
-- **NVIDIA:** `optimus-manager` tells every program to use the NVIDIA card. That costs up to 0.1 s in Kate and Dolphin and nothing measurable in the others.
+- **NVIDIA:** `optimus-manager`, now switched off, told every program to use the NVIDIA card. That cost up to 0.1 s in Kate and Dolphin and nothing measurable in the others.
 - **Processor, fonts, desktop services:** fast.
 
 Two shared brakes, found only later:
@@ -195,7 +203,7 @@ Two shared brakes, found only later:
 Fixes:
 
 - **VS Code loaded an empty window twice.** This was a mistake in our own `window-colors` extension of the night before: it opened the window again to give it a shade. Now `code-window` and Ctrl+Shift+N choose the shade first.
-- **Mathematica starts without its picture** (`-nosplash` in `~/.local/share/applications/com.wolfram.Wolfram.15.0.desktop`). After an update to a new version, this file is for the old one: delete it or make it again.
+- **Mathematica starts without its picture** (`-nosplash` in `~/.local/share/applications/com.wolfram.Wolfram.15.0.desktop`). After an update to a new version, `reapply.sh fix` makes this file again.
 - **Zotero:** no single extension is slow, but eight together cost about 1.6 s. Removing unused ones helps.
 
 ### Muffled speakers
@@ -213,6 +221,8 @@ Fixes:
 - **kitty's icon** is the winking cat from the macOS dotfiles: [`kitty/kitty.app.png`](../kitty/kitty.app.png)
 
 ---
+
+## 25 December 2026, from 9 o'clock on
 
 ### The login screen came late
 
@@ -325,7 +335,7 @@ The explanation is in [`tex_stuff/`](../tex_stuff/README.md).
 
 **Wanted:** the text on one side, the built PDF beside it, and jumps between both (SyncTeX). The build runs in the terminal.
 **Found:** LaTeX Workshop also built the paper by itself on every save. And `latexmk` made no SyncTeX data, so jumping could not work.
-**Fix:** `~/.latexmkrc` adds `-synctex=1`. LaTeX Workshop is uninstalled. Our own extension [`simpletex/`](../simpletex/) takes its place, with about 380 lines: it shows the PDF beside the text, reloads it after a build, and jumps in both directions.
+**Fix:** `~/.latexmkrc` adds `-synctex=1`. LaTeX Workshop is uninstalled. Our own extension [`simpletex/`](../simpletex/) takes its place, with about 400 lines: it shows the PDF beside the text, reloads it after a build, and jumps in both directions.
 **Checked** in the test desktop: PDF beside the text after 0.5 s, line 20 to page 10, Ctrl+click on page 5 back to line 10, new text 0.4 s after a build at the same place, a real paper with 25 pages. **Not checked:** papers with several files.
 **Papers built before** need one new build: `latexmk -pdf -g main.tex`. **Way back:** `code --uninstall-extension dotfiles.simpletex`, then install LaTeX Workshop again.
 

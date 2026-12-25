@@ -23,5 +23,6 @@ Recording since 25 December 2026.
 | Ctrl+Shift+F1 to F4 | send the window to desktop 1 to 4 |
 | Meta+Ctrl+Left and Right | one desktop further |
 | Meta+Ctrl+Shift+Left and Right | send the window one desktop further |
+| Click on an icon in the taskbar | go to the desktop of the window. With several windows, choose from small previews |
 | Meta+W | overview |
 | Meta+F | take a window out of the tiling, or back into it |
